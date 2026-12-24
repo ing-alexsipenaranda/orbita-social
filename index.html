@@ -2333,6 +2333,479 @@ body:has(#reader[open]) {
     min-height: 44px;
   }
 }
+
+.editorialActions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  clear: both;
+  margin: 12px 0 16px;
+}
+.editorialActions #review {
+  margin: 0;
+}
+.editorialActions button {
+  min-height: 42px;
+  padding: 10px 16px;
+  color: var(--accent);
+  background: var(--surface);
+  border-radius: 24px;
+  font-weight: 600;
+}
+.editorialActions #planDesk {
+  background: #5235c5;
+  color: #fff;
+}
+.editorialActions #planDesk:before {
+  content: "▦";
+  font-size: 18px;
+}
+.editorialActions #auditDesk {
+  background: #ffefda;
+  color: #8a4608;
+}
+#modal:has(#desk) {
+  width: min(960px, 96vw);
+  background: var(--panel);
+  color: var(--ink);
+  overflow: hidden;
+}
+#desk {
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 26px;
+  line-height: 1.45;
+}
+#desk button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  border-radius: 12px;
+  min-height: 40px;
+  padding: 8px 13px;
+  white-space: normal;
+}
+#desk .primary {
+  background: #5638ce;
+  color: white;
+}
+#desk button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.deskHead,
+.deskActions,
+.deskBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+.deskHead h2 {
+  font-size: 25px;
+  letter-spacing: -0.7px;
+  margin: 4px 0;
+}
+#desk .deskHead small {
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 1.8px;
+  font-size: 11px;
+}
+.deskActions div,
+.deskTabs,
+#signals {
+  display: flex;
+  gap: 6px;
+}
+.deskTabs {
+  padding: 5px;
+  border-radius: 16px;
+  background: var(--surface);
+  margin-bottom: 20px;
+}
+#desk .deskTabs button {
+  flex: 1;
+  justify-content: center;
+}
+#desk .deskTabs button[aria-pressed="true"] {
+  background: var(--panel);
+  color: var(--accent);
+  box-shadow: 0 1px 5px #33285915;
+}
+#desk .deskActions button:not(.primary),
+#desk #signals button,
+#desk .deskBottom button {
+  color: var(--accent);
+  background: var(--surface);
+  justify-content: center;
+}
+#desk #signals {
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+#desk #signals button[aria-pressed="true"] {
+  background: #5339bc;
+  color: white;
+}
+#desk #matrix {
+  overflow: auto;
+  padding-bottom: 8px;
+}
+.matrixGrid {
+  display: grid;
+  grid-template-columns: 134px repeat(14, minmax(41px, 1fr));
+  min-width: 790px;
+  gap: 5px;
+  align-items: center;
+}
+#desk .rowName {
+  font-size: 13px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  line-height: 44px;
+  background: var(--panel);
+  padding-right: 8px;
+}
+.dayHead {
+  display: grid;
+  text-align: center;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+.dayHead b {
+  font-size: 15px;
+}
+.dayHead.current {
+  color: var(--accent);
+  text-decoration: underline;
+}
+#desk button.deskSlot {
+  border-radius: 10px;
+  position: relative;
+  justify-content: center;
+  padding: 0;
+  height: 44px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 14px;
+}
+#desk button.level1 {
+  background: #d9cffd;
+  color: #402789;
+}
+#desk button.level2 {
+  background: #7959dd;
+  color: #fff;
+}
+#desk button.level3 {
+  background: #442b9d;
+  color: #fff;
+}
+#desk button.deskSlot[aria-pressed="true"],
+#desk button.deskSlot:hover {
+  box-shadow: inset 0 0 0 3px #10ae94;
+}
+#desk .deskSlot i {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  background: #ff8e4c;
+  border: 1px solid #783215;
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+}
+.deskHint,
+#desk small {
+  color: var(--ink);
+  opacity: 0.79;
+  font-size: 13px;
+}
+#desk .deskItem {
+  background: var(--surface);
+  padding: 14px;
+  border-radius: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  margin: 7px 0;
+  cursor: pointer;
+}
+#desk .deskItem:has(:checked) {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+#desk .deskLabel {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  gap: 3px;
+}
+#desk .deskLabel small {
+  font-size: 12px;
+  font-weight: 400;
+}
+.flagSet {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  max-width: 42%;
+  gap: 6px;
+}
+.flagSet em {
+  font-style: normal;
+  background: #ffe9d3;
+  color: #83421c;
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 12px;
+}
+.deskFields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.deskFields label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  align-self: end;
+}
+#desk input:not([type="checkbox"]),
+#desk select {
+  min-width: 0;
+  width: 100%;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  height: 46px;
+  font-size: 16px;
+  border-radius: 10px;
+  padding: 8px;
+}
+#desk .workDays {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 46px;
+}
+#desk input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #5736c4;
+  flex: none;
+}
+.newDate {
+  color: var(--accent);
+  font-size: 13px;
+}
+.deskEnd {
+  position: sticky;
+  bottom: -1px;
+  background: var(--panel);
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  z-index: 2;
+}
+.deskBottom {
+  border-top: 1px solid var(--line);
+  margin: 18px 0 0;
+  padding-top: 15px;
+}
+#desk .deskBottom button {
+  flex: none;
+}
+@media (max-width: 720px) {
+  #modal:has(#desk) {
+    width: 100%;
+    max-width: 100%;
+  }
+  #desk {
+    padding: 17px 14px max(26px, env(safe-area-inset-bottom));
+    max-height: 92dvh;
+  }
+  #desk button {
+    font-size: 13px;
+    min-height: 44px;
+    padding: 7px 10px;
+  }
+  #desk .deskTabs button {
+    padding: 6px 2px;
+  }
+  #desk .deskActions {
+    font-size: 13px;
+    gap: 7px;
+  }
+  #desk .deskActions div button {
+    min-width: 38px;
+    padding: 6px;
+  }
+  .matrixGrid {
+    grid-template-columns: 104px repeat(14, 44px);
+  }
+  .deskFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #desk .deskItem {
+    flex-wrap: wrap;
+    padding: 12px;
+    gap: 8px;
+  }
+  .flagSet,
+  .newDate {
+    width: 100%;
+    max-width: none;
+    justify-content: start;
+  }
+  .newDate:empty {
+    display: none;
+  }
+  .deskBottom {
+    display: grid;
+  }
+  #desk .deskEnd button {
+    min-width: 114px;
+  }
+  .editorialActions {
+    gap: 6px;
+  }
+  .editorialActions button,
+  .editorialActions #review {
+    font-size: 12px;
+    min-height: 44px;
+    padding: 8px 11px;
+    gap: 5px;
+  }
+}
+.profileControls,
+.profileSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.profileControls label {
+  display: grid;
+  min-width: 0;
+  font-size: 13px;
+  gap: 5px;
+  font-weight: 600;
+}
+.profileControls .workDays {
+  align-self: end;
+}
+.profileSplit {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  margin-top: 20px;
+  gap: 24px;
+}
+.profileLegend {
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 20px;
+  padding: 22px;
+  position: sticky;
+  top: 0;
+  overflow-wrap: anywhere;
+}
+#desk .profileLegend small {
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+.profileLegend h3 {
+  font-size: 22px;
+  margin: 10px 0;
+}
+.profileLegend p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+#feedReport {
+  font-weight: 600;
+}
+#feedGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+#feedGrid > p {
+  grid-column: 1/-1;
+}
+#desk #feedGrid button {
+  aspect-ratio: 3/4;
+  position: relative;
+  overflow: hidden;
+  border-radius: 0;
+  padding: 0;
+  background: var(--surface);
+  display: block;
+  width: 100%;
+}
+#feedGrid :is(img, video) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+#feedGrid button span {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  color: #fff;
+  text-shadow: 0 1px 5px black;
+  font-size: 20px;
+}
+#feedGrid i {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  border-radius: 50%;
+  background: #ffbc44;
+  border: 2px solid #fff;
+  width: 13px;
+  height: 13px;
+}
+#desk #feedGrid button:focus-visible {
+  outline-offset: -4px;
+}
+@media (max-width: 720px) {
+  .profileControls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .profileControls .workDays {
+    grid-column: 1/-1;
+    min-height: 32px;
+  }
+  .profileSplit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .profileLegend {
+    position: static;
+    padding: 14px;
+  }
+  #desk .deskTabs button {
+    font-size: 12px;
+  }
+}
 </style>
   </head>
   <body>
@@ -2412,9 +2885,13 @@ body:has(#reader[open]) {
           </div>
           <small id="count"></small>
         </div>
-        <button id="review" aria-haspopup="dialog" hidden>
-          Revisar selección
-        </button>
+        <div class="editorialActions">
+          <button id="planDesk" aria-haspopup="dialog">Plan editorial</button
+          ><button id="auditDesk" aria-haspopup="dialog" hidden></button
+          ><button id="review" aria-haspopup="dialog" hidden>
+            Revisar selección
+          </button>
+        </div>
         <div id="result"></div>
       </section>
     </main>
@@ -2633,6 +3110,490 @@ function copyDraft(item) {
     time: "",
     state: "Borrador",
   };
+}
+
+
+
+function offsetDay(day, delta) {
+  if (!validDate(day)) throw Error("Elige una fecha válida.");
+  const d = new Date(day + "T12:00:00");
+  d.setDate(d.getDate() + delta);
+  const next = dateKey(d);
+  if (!validDate(next)) throw Error("La fecha queda fuera del calendario.");
+  return next;
+}
+
+const slotKey = (post, day) => JSON.stringify([post.brand, post.network, day]);
+const completed = (p) => ["Publicada", "Marcada localmente"].includes(p.state);
+function auditPosts(posts, now) {
+  const groups = new Map(),
+    issues = new Map();
+  function group(key, id) {
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(id);
+  }
+  for (const p of posts) {
+    if (completed(p)) continue;
+    const flags = [];
+    if (!p.date) flags.push("Sin fecha");
+    else {
+      if (p.date < now && p.state !== "Programada") flags.push("Fecha pasada");
+      if (!p.time) flags.push("Sin hora");
+      else group("time" + slotKey(p, p.date + "T" + p.time), p.id);
+    }
+    const caption = normalize(p.caption).replace(/\s+/g, " ").trim();
+    if (!caption) flags.push("Sin texto");
+    else if (caption.length >= 24) group("copy" + slotKey(p, caption), p.id);
+    if (p.network === "Instagram" && Array.from(p.caption).length > 2200)
+      flags.push("Texto largo");
+    if (!p.files.length && (p.network === "Instagram" || p.format !== "Post"))
+      flags.push("Sin archivo");
+    else if (
+      p.format === "Reel" &&
+      (p.files.length !== 1 || !p.files[0].type.startsWith("video/"))
+    )
+      flags.push("Revisar vídeo");
+    else if (p.format === "Carrusel" && p.files.length < 2)
+      flags.push("Faltan láminas");
+    else if (
+      p.network === "Instagram" &&
+      p.format === "Post" &&
+      p.files.length > 1
+    )
+      flags.push("Revisar formato");
+    issues.set(p.id, flags);
+  }
+  for (const [key, ids] of groups)
+    if (ids.length > 1) {
+      for (const id of ids)
+        issues
+          .get(id)
+          .push(key.startsWith("time") ? "Misma hora" : "Texto repetido");
+    }
+  return issues;
+}
+
+function planDates(
+  posts,
+  ids,
+  { start, time, gap, workdays },
+  locked = () => false,
+) {
+  if (!ids.length || ids.length > 50 || new Set(ids).size !== ids.length)
+    throw Error("Selecciona de 1 a 50 piezas distintas.");
+  if (
+    !validDate(start) ||
+    !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) ||
+    ![1, 2, 3, 7].includes(gap)
+  )
+    throw Error("Revisa la fecha, la hora y el intervalo.");
+  const chosen = new Set(ids),
+    byId = new Map(posts.map((p) => [p.id, p]));
+  const occupied = new Set(
+    posts
+      .filter((p) => p.date && !chosen.has(p.id))
+      .map((p) => slotKey(p, p.date)),
+  );
+  const cursor = new Map();
+  return ids.map((id) => {
+    const p = byId.get(id);
+    if (!p || !["Borrador", "Por revisar"].includes(p.state) || locked(p))
+      throw Error("La selección incluye una pieza protegida o que ya cambió.");
+    const key = slotKey(p, "");
+    let day = cursor.get(key) || start;
+    while (
+      occupied.has(slotKey(p, day)) ||
+      (workdays && [0, 6].includes(new Date(day + "T12:00:00").getDay()))
+    )
+      day = offsetDay(day, 1);
+    occupied.add(slotKey(p, day));
+    cursor.set(key, offsetDay(day, gap));
+    return { ...p, date: day, time };
+  });
+}
+
+// Fold at UTF-8 character boundaries. Continuation lines include a leading space.
+function foldLine(line) {
+  let bytes = 0,
+    out = "";
+  const encoder = new TextEncoder();
+  for (const ch of line) {
+    const size = encoder.encode(ch).length;
+    if (bytes + size > 75) {
+      out += "\r\n ";
+      bytes = 1;
+    }
+    out += ch;
+    bytes += size;
+  }
+  return out;
+}
+const calendarText = (value) =>
+  value
+    .replace(/\\/g, "\\\\")
+    .replace(/\r\n?|\n/g, "\\n")
+    .replace(/[,;]/g, "\\$&");
+function calendarFile(posts, stamp = new Date()) {
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Orbita//Plan editorial//ES",
+    "CALSCALE:GREGORIAN",
+  ];
+  const toDay = (d) => d.replaceAll("-", "");
+  for (const p of posts) {
+    if (!validDate(p.date)) continue;
+    lines.push(
+      "BEGIN:VEVENT",
+      "UID:" + encodeURIComponent(p.id) + "@orbita.local",
+      "DTSTAMP:" + stamp.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z",
+      "SUMMARY:" + calendarText(p.brand + " · " + p.title),
+      "DESCRIPTION:" +
+        calendarText(p.network + " · " + p.format + " · " + p.state),
+      "CLASS:PRIVATE",
+      "TRANSP:TRANSPARENT",
+    );
+    if (p.time)
+      lines.push(
+        "DTSTART:" + toDay(p.date) + "T" + p.time.replace(":", "") + "00",
+        "DURATION:PT15M",
+      );
+    else
+      lines.push(
+        "DTSTART;VALUE=DATE:" + toDay(p.date),
+        "DTEND;VALUE=DATE:" + toDay(offsetDay(p.date, 1)),
+      );
+    lines.push("END:VEVENT");
+  }
+  if (lines.length === 4)
+    throw Error("No hay publicaciones con fecha en la selección.");
+  return [...lines, "END:VCALENDAR", ""].map(foldLine).join("\r\n");
+}
+
+// Estimate profile order from editorial dates, independently of the gallery filters.
+function profileAt(posts, brand, day, includeDrafts) {
+  return posts
+    .filter(
+      (p) =>
+        p.brand === brand &&
+        p.network === "Instagram" &&
+        p.format !== "Historia" &&
+        p.date &&
+        p.date <= day &&
+        (completed(p) ||
+          p.state === "Programada" ||
+          (includeDrafts &&
+            ["Borrador", "Lista", "Por revisar"].includes(p.state))),
+    )
+    .sort(
+      (a, b) =>
+        (b.date + b.time).localeCompare(a.date + a.time) ||
+        a.id.localeCompare(b.id),
+    );
+}
+
+
+
+
+function openDesk({
+  all,
+  selection,
+  modal,
+  esc,
+  formatDate,
+  edit,
+  save,
+  thumbnail,
+  currentBrand,
+  locked = () => false,
+  initial = "map",
+}) {
+  const todayKey = dateKey(new Date());
+  let first = todayKey,
+    tabName = initial,
+    filter = "",
+    project = "",
+    cell = null,
+    changes = [],
+    busy = false;
+  const selected = new Set(),
+    issues = auditPosts(all, todayKey);
+  const visible = selection.filter((p) => issues.get(p.id)?.length);
+  const editable = selection.filter(
+    (p) => ["Borrador", "Por revisar"].includes(p.state) && !locked(p),
+  );
+  const short = (d) => formatDate(d, { day: "numeric", month: "short" });
+  const when = (p) => formatDate(p.date) + " " + (p.time || "");
+  const warningIndexes = new Map(visible.map((p, i) => [p.id, i]));
+  const counts = new Map();
+  for (const p of visible)
+    for (const issue of issues.get(p.id))
+      counts.set(issue, (counts.get(issue) || 0) + 1);
+  const label = (p) =>
+    `<span class="deskLabel"><small>${esc(p.brand)} · ${esc(p.network)} · ${esc(p.format)}</small><b>${esc(p.title)}</b><small>${esc(when(p))} · ${esc(p.state)}</small></span>`;
+  const projects = [...new Set(all.map((p) => p.brand))].sort();
+  const get = (s) => modal.querySelector(s);
+  modal.innerHTML = `<div id="desk">
+ <div class="deskHead"><div><small>ÓRBITA / PLANIFICACIÓN</small><h2>Plan editorial</h2></div><button data-dismiss aria-label="Cerrar plan editorial">✕</button></div>
+ <div class="deskTabs"><button data-page="map">14 días</button><button data-page="profile">Perfil</button><button data-page="check">Revisar · ${visible.length}</button><button data-page="batch">Repartir</button></div>
+ <div class="deskPane" id="mapPane">
+ <div class="deskActions"><b id="deskRange"></b><div><button data-span="-14" aria-label="Dos semanas antes">←</button><button data-span="0">Hoy</button><button data-span="14" aria-label="Dos semanas después">→</button></div></div>
+ <div id="matrix"></div><p class="deskHint">Todos los proyectos, sin filtros. Toca un día para ver sus piezas o crear un borrador. El punto indica una alerta.</p><div id="dayPanel"></div></div>
+ <div class="deskPane" id="profilePane">
+ <div class="profileControls">
+ <label>Proyecto<select id="feedBrand">${projects.map((name) => `<option value="${esc(name)}">${esc(name)}</option>`).join("")}</select></label>
+ <label>Hasta el día<input type="date" id="feedDate" value="${offsetDay(todayKey, 13)}"></label>
+ <label class="workDays"><input type="checkbox" checked id="feedDrafts">Incluir borradores</label>
+ </div>
+ <div class="profileSplit">
+ <div id="feedGrid"></div>
+ <div class="profileLegend"><small>INSTAGRAM / SIMULACIÓN</small><h3 id="feedHeading"></h3>
+ <div id="feedReport" aria-live="polite"></div>
+ <p>Se muestran hasta 18 piezas según las fechas de tu biblioteca. El punto ámbar indica contenido sin programar. Toca una portada para revisar la pieza.</p>
+ <p>Las historias, las piezas sin fecha y las posiciones fijadas en Instagram quedan fuera de esta simulación.</p></div>
+ </div></div>
+ <div class="deskPane" id="checkPane"><p class="deskHint">Análisis de las ${selection.length} piezas visibles. Los cruces también se comprueban con el resto de la biblioteca.</p>
+ <div id="signals"></div><div id="attention"></div></div>
+ <div class="deskPane" id="batchPane">
+ <p class="deskHint">Elige hasta 50 borradores o piezas por revisar. Cada proyecto y red tiene su propia secuencia. Se omiten días ocupados y se mantienen los estados.</p>
+ <div class="deskFields"><label>Desde<input id="deskStart" type="date" min="${todayKey}" value="${offsetDay(todayKey, 1)}"></label>
+ <label>Hora local<input id="deskTime" type="time" value="18:00"></label>
+ <label>Frecuencia<select id="deskGap"><option value="1">Diaria</option><option value="2" selected>Cada 2 días</option><option value="3">Cada 3 días</option><option value="7">Semanal</option></select></label>
+ <label class="workDays"><input type="checkbox" id="working">Lunes a viernes</label></div>
+ <div class="deskActions"><b id="deskTotal"></b><button id="chooseAll">Elegir hasta 50</button></div>
+ <div id="deskRows"></div>
+ <div class="deskActions deskEnd"><small id="deskSummary" role="status"></small><button class="primary" id="applyDates">Guardar fechas</button></div></div>
+ <div class="deskBottom"><small>Solo fechas y títulos con sus datos editoriales. El calendario de destino puede sincronizarlos.</small><button id="toCalendar">Descargar selección · ICS</button></div>
+ </div>`;
+  const desk = get("#desk");
+  let feedRows = [];
+  const feedBrand = get("#feedBrand");
+  if (projects.includes(currentBrand)) feedBrand.value = currentBrand;
+  else if (
+    selection.length &&
+    selection.every((p) => p.brand === selection[0].brand)
+  )
+    feedBrand.value = selection[0].brand;
+  function profile() {
+    const account = feedBrand.value,
+      until = get("#feedDate").value;
+    const confirmed = profileAt(all, account, until, false);
+    const withDrafts = profileAt(all, account, until, true);
+    feedRows = (get("#feedDrafts").checked ? withDrafts : confirmed).slice(
+      0,
+      18,
+    );
+    get("#feedHeading").textContent = account || "Sin proyectos";
+    get("#feedReport").textContent =
+      confirmed.length +
+      " publicadas o programadas · " +
+      (withDrafts.length - confirmed.length) +
+      " en preparación";
+    get("#feedGrid").innerHTML = feedRows.length
+      ? feedRows
+          .map(
+            (p, i) =>
+              `<button data-tile="${i}" title="${esc(p.title)}" aria-label="${esc(p.title)} · ${p.format} · ${esc(when(p))} · ${esc(p.state)}">${thumbnail(p)}${!confirmed.includes(p) ? "<i></i>" : ""}<span>${p.format === "Carrusel" ? "▣" : p.format === "Reel" ? "▷" : ""}</span></button>`,
+          )
+          .join("")
+      : "<p>Sin piezas de Instagram para este proyecto y fecha. Prueba otro día o incluye los borradores.</p>";
+  }
+  function switchPage(name) {
+    if (name === "profile") profile();
+    else get("#feedGrid").replaceChildren();
+    tabName = name;
+    for (const b of desk.querySelectorAll("[data-page]"))
+      b.setAttribute("aria-pressed", String(b.dataset.page === name));
+    for (const pane of desk.querySelectorAll(".deskPane"))
+      pane.hidden = pane.id !== name + "Pane";
+    desk.scrollTop = 0;
+  }
+  function matrix() {
+    const days = Array.from({ length: 14 }, (_, i) => offsetDay(first, i));
+    get("#deskRange").textContent =
+      (first.slice(0, 4) === days[13].slice(0, 4)
+        ? short(first)
+        : formatDate(first)) +
+      " — " +
+      formatDate(days[13]);
+    const byDate = new Map();
+    for (const p of all) {
+      const key = p.brand + "|" + p.date;
+      if (!byDate.has(key)) byDate.set(key, []);
+      byDate.get(key).push(p);
+    }
+    get("#matrix").innerHTML = !projects.length
+      ? "<p>Crea tu primera publicación para ver el calendario.</p>"
+      : `<div class="matrixGrid"><b class="rowName">Proyecto</b>${days.map((d) => `<span class="dayHead ${d === todayKey ? "current" : ""}">${formatDate(d, { weekday: "short" }).slice(0, 2)}<b>${d.slice(-2)}</b></span>`).join("")}
+  ${projects
+    .map(
+      (name, i) =>
+        `<b class="rowName" title="${esc(name)}">${esc(name)}</b>` +
+        days
+          .map((d, j) => {
+            const items = byDate.get(name + "|" + d) || [];
+            const flag = items.some((p) => issues.get(p.id)?.length);
+            return `<button class="deskSlot level${Math.min(3, items.length)}" aria-label="${esc(name)} · ${formatDate(d)} · ${items.length} piezas${flag ? ", con alertas" : ""}" aria-pressed="${cell === d && project === name}" data-day-index="${j}" data-project-index="${i}">${items.length || "＋"}${flag ? "<i></i>" : ""}</button>`;
+          })
+          .join(""),
+    )
+    .join("")}</div>`;
+  }
+  function entry(p, index) {
+    const flags = issues.get(p.id) || [];
+    return `<button class="deskItem" data-inspect-row="${index}">${label(p)}<span class="flagSet">${flags.map((f) => "<em>" + esc(f) + "</em>").join("") || "Ver →"}</span></button>`;
+  }
+  let rows = [];
+  function day() {
+    rows = all
+      .filter((p) => p.brand === project && p.date === cell)
+      .sort((a, b) => a.time.localeCompare(b.time));
+    get("#dayPanel").innerHTML =
+      `<div class="deskActions"><b>${esc(project)} · ${formatDate(cell)}</b><button class="primary" id="draftHere">＋ Crear</button></div>${rows.map(entry).join("") || "<p>Este día está libre.</p>"}`;
+    get("#dayPanel").scrollIntoView({ block: "nearest" });
+  }
+  function attention() {
+    const items = visible.filter(
+      (p) => !filter || issues.get(p.id).includes(filter),
+    );
+    get("#signals").innerHTML = [["", visible.length], ...counts]
+      .map(
+        ([key, n]) =>
+          `<button aria-pressed="${filter === key}" data-signal="${esc(key)}">${esc(key || "Todas")} · ${n}</button>`,
+      )
+      .join("");
+    get("#attention").innerHTML =
+      items.map((p) => entry(p, warningIndexes.get(p.id))).join("") ||
+      "<p>No se detectaron alertas en esta selección.</p>";
+  }
+  function preview() {
+    const start = get("#deskStart").value,
+      time = get("#deskTime").value,
+      gap = Number(get("#deskGap").value),
+      workdays = get("#working").checked;
+    let summary = "Elige las piezas en el orden deseado.";
+    changes = [];
+    if (selected.size) {
+      try {
+        if (start < todayKey || new Date(start + "T" + time) <= new Date())
+          throw Error("Elige un inicio futuro.");
+        changes = planDates(
+          all,
+          [...selected],
+          { start, time, gap, workdays },
+          locked,
+        );
+        summary = changes.length + " fechas nuevas · Sin publicar en redes";
+      } catch (e) {
+        summary = e.message;
+      }
+    }
+    const byId = new Map(changes.map((p, i) => [p.id, { p, i }]));
+    get("#deskTotal").textContent =
+      selected.size + " de " + editable.length + " elegibles";
+    get("#chooseAll").textContent = selected.size
+      ? "Quitar selección"
+      : "Elegir hasta 50";
+    get("#deskSummary").textContent = summary;
+    get("#applyDates").disabled = !changes.length;
+    get("#deskRows").innerHTML =
+      editable
+        .map((p, i) => {
+          const slot = byId.get(p.id);
+          return `<label class="deskItem"><input type="checkbox" data-choice="${i}" ${selected.has(p.id) ? "checked" : selected.size >= 50 ? "disabled" : ""}>${label(p)}<b class="newDate">${slot ? "#" + (slot.i + 1) + " → " + when(slot.p) : ""}</b></label>`;
+        })
+        .join("") ||
+      "<p>No hay borradores disponibles. Revisa los filtros o crea una pieza.</p>";
+  }
+  desk.onchange = (e) => {
+    if (busy) return;
+    if (tabName === "profile") return profile();
+    const i = e.target.dataset.choice;
+    if (i !== undefined) {
+      const p = editable[i];
+      if (e.target.checked) selected.add(p.id);
+      else selected.delete(p.id);
+    }
+    preview();
+    if (i !== undefined)
+      get('[data-choice="' + i + '"]').focus({ preventScroll: true });
+  };
+  desk.onclick = async (e) => {
+    e.stopPropagation();
+    const btn = e.target.closest("button");
+    if (!btn || busy) return;
+    const a = btn.dataset;
+    if ("dismiss" in a) return modal.close();
+    if (a.tile !== undefined) return edit(feedRows[a.tile]);
+    if (a.page) return switchPage(a.page);
+    if (a.span) {
+      first = +a.span ? offsetDay(first, +a.span) : todayKey;
+      cell = null;
+      get("#dayPanel").replaceChildren();
+      matrix();
+    }
+    if (a.dayIndex !== undefined) {
+      cell = offsetDay(first, +a.dayIndex);
+      project = projects[a.projectIndex];
+      for (const b of desk.querySelectorAll(".deskSlot"))
+        b.setAttribute("aria-pressed", String(b === btn));
+      day();
+    }
+    if (btn.id === "draftHere") return edit({ brand: project }, cell);
+    if (a.inspectRow !== undefined)
+      return edit((tabName === "map" ? rows : visible)[a.inspectRow]);
+    if ("signal" in a) {
+      filter = a.signal;
+      attention();
+    }
+    if (btn.id === "chooseAll") {
+      if (selected.size) selected.clear();
+      else for (const p of editable.slice(0, 50)) selected.add(p.id);
+      preview();
+    }
+    if (btn.id === "applyDates") {
+      preview();
+      if (
+        !changes.length ||
+        !confirm(
+          "¿Guardar las fechas mostradas para " +
+            changes.length +
+            " piezas? Se reemplazarán las fechas anteriores.",
+        )
+      )
+        return;
+      busy = true;
+      btn.disabled = true;
+      try {
+        await save(changes);
+        modal.close();
+      } catch (error) {
+        alert(error.message);
+        btn.disabled = false;
+      } finally {
+        busy = false;
+      }
+    }
+    if (btn.id === "toCalendar") {
+      try {
+        const data = calendarFile(selection),
+          link = document.createElement("a");
+        link.href = URL.createObjectURL(
+          new Blob([data], { type: "text/calendar;charset=utf-8" }),
+        );
+        link.download = "orbita-" + todayKey + ".ics";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+  };
+  matrix();
+  attention();
+  preview();
+  switchPage(initial);
+  if (!modal.open) modal.showModal();
 }
 
 const db = new Promise((resolve, reject) => {
@@ -2959,6 +3920,8 @@ const icon = (n, fill = false) =>
   '"><path d="' +
   paths[n] +
   '"/></svg>';
+
+
 
 
 
@@ -3334,6 +4297,27 @@ $("#review").onclick = () => {
   reader.showModal();
 };
 
+function launchDesk(initial) {
+  openDesk({
+    all: posts,
+    selection: filtered,
+    modal,
+    esc,
+    formatDate,
+    edit,
+    initial,
+    thumbnail,
+    currentBrand: brand,
+    locked: () => false,
+    save: async (rows) => {
+      rows.forEach(validate);
+      await commit((store) => rows.forEach((row) => store.put(row)));
+      notify(rows.length + " fechas guardadas");
+    },
+  });
+}
+$("#planDesk").onclick = () => launchDesk("map");
+$("#auditDesk").onclick = () => launchDesk("check");
 function draw() {
   const month = $("#month"),
     cal = view === 1,
@@ -3411,6 +4395,11 @@ function draw() {
     (p) =>
       (!format || format === p.format) && (!focusDate || focusDate === p.date),
   );
+  const warnings = auditPosts(posts, dateKey(new Date()));
+  const flagged = filtered.filter((p) => warnings.get(p.id)?.length).length;
+  $("#auditDesk").hidden = !flagged;
+  $("#auditDesk").textContent =
+    flagged + (flagged === 1 ? " con alerta" : " con alertas");
   $("#review").hidden = !filtered.length;
   $("#review").textContent = "Revisar selección · " + filtered.length;
   $("#count").textContent = filtered.length + " resultados";
