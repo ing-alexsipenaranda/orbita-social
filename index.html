@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Órbita · Calendario social</title>
+    <link rel="stylesheet" href="src/style.css" />
+  </head>
+  <body>
+    <aside id="side">
+      <div class="logo">
+        <svg viewBox="0 0 40 40">
+          <rect width="40" height="40" rx="13" fill="#6447df" />
+          <g
+            stroke="white"
+            fill="none"
+            transform="rotate(-35 20 20)"
+            stroke-width="2"
+          >
+            <ellipse cx="20" cy="20" rx="16" ry="7" />
+            <circle cx="20" cy="20" r="11" />
+          </g>
+          <circle cx="29" cy="9" r="4" fill="#ccff89" /></svg
+        >Órbita
+      </div>
+      <nav id="nav"></nav>
+      <small>PROYECTOS</small>
+      <div id="brands"></div>
+      <div class="space"></div>
+      <button id="import">↑ Importar carpeta</button
+      ><input hidden type="file" id="folder" webkitdirectory multiple />
+      <button id="help">Guía y respaldo</button><button id="mode"></button>
+    </aside>
+    <main>
+      <header>
+        <button id="menu" aria-label="Menú">☰</button
+        ><label
+          ><input
+            id="search"
+            type="search"
+            placeholder="Buscar títulos, textos o hashtags"
+            aria-label="Buscar"
+        /></label>
+        <div class="space"></div>
+        <button id="theme" aria-label="Cambiar tema" title="Cambiar tema">
+          ◐</button
+        ><button id="export" title="Exportar resultados a CSV">CSV</button
+        ><button class="primary" id="new" aria-label="Nueva publicación">
+          <span>＋</span> Nueva publicación
+        </button>
+      </header>
+      <section>
+        <div class="bar">
+          <div>
+            <h1 id="title"></h1>
+            <small id="subtitle"></small>
+          </div>
+          <div id="views" class="switch"></div>
+        </div>
+        <div id="stats"></div>
+        <div class="bar" id="filters">
+          <div class="row">
+            <select id="network" aria-label="Red social"></select
+            ><select id="state" aria-label="Estado"></select
+            ><select id="month" aria-label="Mes"></select
+            ><select id="sort" aria-label="Orden">
+              <option>Próximas primero</option>
+              <option>Fecha ascendente</option>
+              <option>Fecha descendente</option>
+              <option>Proyecto</option></select
+            ><button id="reset">Limpiar</button>
+          </div>
+          <small id="count"></small>
+        </div>
+        <div id="result"></div>
+      </section>
+    </main>
+    <dialog id="modal"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <script type="module" src="src/app.js"></script>
+  </body>
+</html>

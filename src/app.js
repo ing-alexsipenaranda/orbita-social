@@ -1,0 +1,538 @@
+import { icon } from "./icons.js";
+import {
+  dateKey,
+  selectPosts,
+  validate,
+  formats,
+  networks,
+  statuses,
+  folderGroups,
+  csv,
+} from "./model.js";
+import { transact, backup } from "./storage.js";
+import { demoPosts } from "./demo.js";
+const $ = (s) => document.querySelector(s),
+  modal = $("#modal"),
+  today = dateKey(new Date()),
+  esc = (s) =>
+    String(s ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+const opt = (v, t = v) =>
+    '<option value="' + esc(v) + '">' + esc(t) + "</option>",
+  options = (arr) => arr.map((x) => opt(x)).join("");
+const palette = [
+  "#287c76",
+  "#7252de",
+  "#c14878",
+  "#3371c6",
+  "#b25b2c",
+  "#6a7283",
+];
+const color = (b) => palette[projects.indexOf(b) % palette.length],
+  logo = (b) =>
+    '<i style="--b:' +
+    color(b) +
+    '">' +
+    esc(b.slice(0, 2).toUpperCase()) +
+    "</i>";
+const formatDate = (
+    d,
+    opts = { day: "numeric", month: "short", year: "numeric" },
+  ) =>
+    d ? new Date(d + "T12:00:00").toLocaleDateString("es", opts) : "Sin fecha",
+  monthName = (m) => formatDate(m + "-01", { month: "long", year: "numeric" });
+let space = localStorage.getItem("space") === "personal" ? "personal" : "demo",
+  posts = [],
+  projects = [],
+  filtered = [],
+  view = 0,
+  tab = "",
+  brand = "",
+  format = "",
+  timer,
+  urls = new Map(),
+  activeSlide;
+const tabs = ["", "Favoritos", "Por revisar", "Programada", "Publicada"];
+function notify(t) {
+  $("#toast").textContent = t;
+  $("#toast").hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => ($("#toast").hidden = true), 3800);
+}
+function report(e) {
+  console.error(e);
+  if (modal.open) alert(e.message);
+  else notify(e.message);
+}
+window.addEventListener("unhandledrejection", (e) => report(e.reason));
+function url(f) {
+  if (!urls.has(f)) urls.set(f, URL.createObjectURL(f));
+  return urls.get(f);
+}
+function release() {
+  for (const u of urls.values()) URL.revokeObjectURL(u);
+  urls.clear();
+}
+function reset() {
+  brand = tab = format = "";
+  for (let s of ["#network", "#state", "#month", "#search"]) $(s).value = "";
+  $("#sort").selectedIndex = 0;
+  view = 0;
+}
+async function commit(action) {
+  const records = await transact(space, action);
+  release();
+  posts = records;
+  projects = [...new Set(posts.map((x) => x.brand))].sort();
+  if (!projects.includes(brand)) brand = "";
+  draw();
+}
+async function load() {
+  reset();
+  if (
+    space === "demo" &&
+    !localStorage.getItem("seeded") &&
+    !(await transact(space)).length
+  ) {
+    const samples = await demoPosts();
+    await commit((store) => samples.forEach((p) => store.put(p)));
+    localStorage.setItem("seeded", "1");
+  } else await commit();
+}
+const tag = (p) =>
+  '<span class="tag" style="--c:' +
+  ["#606580", "#b15918", "#287c76", "#7252de", "#147647"][
+    statuses.indexOf(p.state)
+  ] +
+  '">' +
+  p.state +
+  "</span>";
+const when = (p) => formatDate(p.date) + (p.time ? " · " + p.time : "");
+function thumbnail(p) {
+  let f = p.files[0];
+  return !f
+    ? '<div class="placeholder">' + esc(p.brand) + "</div>"
+    : f.type.startsWith("video")
+      ? '<video muted preload="metadata" src="' + url(f) + '#t=0.2"></video>'
+      : '<img loading="lazy" alt="' + esc(p.title) + '" src="' + url(f) + '">';
+}
+function card(p) {
+  return `<article tabindex="0" draggable="true" data-open="${p.id}" class="card"><div class="pic">${thumbnail(p)}<span class="badge">${icon([6, 5, 4, 7][formats.indexOf(p.format)])}${p.format} ${p.files.length > 1 ? "· " + p.files.length : ""}</span><button data-star="${p.id}" aria-label="Favorito" aria-pressed="${!!p.star}">${icon(3, p.star)}</button></div><div class="info"><div class="row">${logo(p.brand)}${esc(p.brand)}<small>${p.network}</small></div><h3>${esc(p.title)}</h3><div class="bar"><small>${when(p)}</small>${tag(p)}</div></div></article>`;
+}
+function draw() {
+  const month = $("#month"),
+    cal = view === 1,
+    m = cal && month.value.length !== 7 ? today.slice(0, 7) : month.value;
+  let months = [
+    ...new Set(
+      posts
+        .filter((p) => p.date)
+        .map((p) => p.date.slice(0, 7))
+        .concat(m.length === 7 ? m : today.slice(0, 7)),
+    ),
+  ].sort();
+  month.innerHTML =
+    opt("", "Todas las fechas") +
+    months.map((x) => opt(x, monthName(x))).join("") +
+    opt("-", "Sin fecha");
+  month.value = m;
+  $("#sort").hidden = cal;
+  $("#nav").innerHTML = tabs
+    .map(
+      (t, i) =>
+        `<button data-tab="${i}" class="${t === tab ? "active" : ""}">${icon([0, 3, 7, 1, 13][i])}${["Biblioteca", "Favoritos", "Por revisar", "Programadas", "Publicadas"][i]}<span>${selectPosts(posts, { tab: t }).length}</span></button>`,
+    )
+    .join("");
+  $("#brands").innerHTML = ["", ...projects]
+    .map(
+      (b, i) =>
+        `<button data-brand="${i}" class="${brand === b ? "active" : ""}">${b ? logo(b) : icon(5)}${esc(b || "Todos los proyectos")}<span>${posts.filter((p) => !b || p.brand === b).length}</span></button>`,
+    )
+    .join("");
+  $("#mode").innerHTML =
+    icon(5) + (space === "demo" ? "Ir a mi espacio" : "Ver demostración");
+  $("#title").textContent = brand || tab || "Biblioteca de contenido";
+  $("#subtitle").textContent =
+    (space === "demo" ? "Demostración" : "Mi espacio") +
+    "  ·  " +
+    projects.length +
+    " proyectos  ·  " +
+    posts.length +
+    " publicaciones locales";
+  $("#views").innerHTML = ["Galería", "Calendario", "Lista", "Tablero"]
+    .map(
+      (t, i) =>
+        `<button class="${i === view ? "on" : ""}" data-view="${i}">${icon([0, 1, 2, 5][i])}${t}</button>`,
+    )
+    .join("");
+  const list = selectPosts(posts, {
+    brand,
+    tab,
+    query: $("#search").value,
+    month: m,
+    state: $("#state").value,
+    network: $("#network").value,
+    sort: $("#sort").selectedIndex,
+  });
+  $("#stats").innerHTML = ["", ...formats]
+    .map(
+      (t, i) =>
+        `<button data-format="${t}" class="${format === t ? "chosen" : ""}"><i style="--b:${palette[i]}">${icon([0, 6, 5, 4, 7][i])}</i><span><small>${["Todas", "Posts", "Carruseles", "Reels", "Historias"][i]}</small><b>${list.filter((p) => !t || p.format === t).length}</b></span></button>`,
+    )
+    .join("");
+  filtered = list.filter((p) => !format || format === p.format);
+  $("#count").textContent = filtered.length + " resultados";
+  $("#result").innerHTML = cal
+    ? calendar(m)
+    : !filtered.length
+      ? `<center><h2>${posts.length ? "Sin coincidencias" : "Tu primer proyecto empieza aquí"}</h2><p>${posts.length ? "Ajusta los filtros o prueba otra búsqueda." : "Crea una publicación o importa una carpeta con tus imágenes y vídeos."}</p><button data-empty class="primary">${posts.length ? "Limpiar filtros" : "Crear publicación"}</button></center>`
+      : view === 3
+        ? '<p>Arrastra las tarjetas para cambiar su estado local.</p><div class="board">' +
+          statuses
+            .map(
+              (s) =>
+                `<div data-drop="${s}"><b>${s}</b>${filtered
+                  .filter((p) => p.state === s)
+                  .map(card)
+                  .join("")}</div>`,
+            )
+            .join("") +
+          "</div>"
+        : view === 2
+          ? '<div class="list">' +
+            filtered
+              .map(
+                (p) =>
+                  `<button data-open="${p.id}">${thumbnail(p)}${logo(p.brand)}<b>${esc(p.title)}</b>${p.network} · ${p.format}${tag(p)}<small>${when(p)}</small></button>`,
+              )
+              .join("") +
+            "</div>"
+          : '<div id="grid">' + filtered.map(card).join("") + "</div>";
+}
+function calendar(m) {
+  let [y, n] = m.split("-").map(Number),
+    days = new Date(y, n, 0).getDate(),
+    offset = (new Date(y, n - 1, 1).getDay() + 6) % 7;
+  let html =
+    '<div class="bar"><h2>' +
+    monthName(m) +
+    '</h2><div><button data-step="-1">←</button><button data-step="0">Hoy</button><button data-step="1">→</button></div></div><div class="month">' +
+    ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
+      .map((x) => "<strong>" + x + "</strong>")
+      .join("");
+  for (
+    let i = 1 - offset;
+    i <= Math.ceil((offset + days) / 7) * 7 - offset;
+    i++
+  ) {
+    let d = m + "-" + String(i).padStart(2, "0");
+    html +=
+      i < 1 || i > days
+        ? '<div class="off"></div>'
+        : `<div data-day="${d}" class="${d === today ? "today" : ""}"><button class="day" data-create="${d}" title="Crear publicación">${i} ＋</button>${filtered
+            .filter((p) => p.date === d)
+            .map(
+              (p) =>
+                `<button draggable="true" data-open="${p.id}" style="--b:${color(p.brand)}" title="${esc(p.brand + " · " + p.title)}">${esc((p.time || p.brand) + " · " + p.title)}</button>`,
+            )
+            .join("")}</div>`;
+  }
+  return html + "</div>";
+}
+const closeBtn = '<button title="Cerrar" data-close>' + icon(10) + "</button>";
+function edit(post = {}, date = "") {
+  let p = {
+      id: crypto.randomUUID(),
+      title: "",
+      brand,
+      caption: "",
+      network: $("#network").value || "Instagram",
+      state: "Borrador",
+      format: format || "Post",
+      date,
+      time: "",
+      files: [],
+      ...post,
+    },
+    files = p.files,
+    slide = 0;
+  modal.innerHTML = `<div class="detail"><div class="stage"></div><form class="edit"><div class="bar"><b>${post.id ? "Editar publicación" : "Nueva publicación"} · ${space === "demo" ? "Demo" : "Personal"}</b>${closeBtn}</div>
+ <label>Título<input required maxlength="150" name="title" value="${esc(p.title)}"></label>
+ <label>Proyecto<input list="projects" required maxlength="64" name="brand" placeholder="Escribe un nombre nuevo o elige uno" value="${esc(p.brand)}"></label><datalist id="projects">${options(projects)}</datalist>
+ <div class="row"><label>Red<select name="network">${options(networks)}</select></label><label>Formato<select name="format">${options(formats)}</select></label></div>
+ <div class="row"><label>Fecha<input type="date" name="date" value="${p.date}"></label><label>Hora local<input type="time" name="time" value="${p.time}"></label></div>
+ <label>Estado<select name="state">${options(statuses)}</select></label>
+ <label>Imágenes o vídeos · reemplazar selección<input id="files" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime"></label>
+ <div class="bar"><b>Texto</b><button type="button" id="copy">Copiar texto</button></div><textarea aria-label="Texto" rows="5" name="caption">${esc(p.caption)}</textarea>
+ <small>Guardado en este navegador. No envía contenido a redes.</small><div class="bar">${post.id ? '<button type="button" id="delete">Eliminar</button>' : ""}<button class="primary" type="submit">Guardar</button></div></form></div>`;
+  const form = $("form");
+  $("[data-close]").type = "button";
+  for (let k of ["network", "format", "state"]) form.elements[k].value = p[k];
+  function preview() {
+    let f = files[slide];
+    $(".stage").innerHTML = !f
+      ? '<button id="addFile">＋ Añadir imágenes o vídeo</button>'
+      : (f.type.startsWith("video")
+          ? '<video controls playsinline src="' + url(f) + '"></video>'
+          : '<img alt="Vista previa" src="' + url(f) + '">') +
+        `<div class="row"><button data-slide="-1">←</button>${slide + 1} / ${files.length}<button data-slide="1">→</button><a download="orbita-${slide + 1}.${f.type.split("/")[1]}" href="${url(f)}">Descargar</a><button id="remove">Quitar</button></div>`;
+    if (f)
+      $("#remove").onclick = () => {
+        files = files.filter((_, i) => i !== slide);
+        slide = 0;
+        preview();
+      };
+    else $("#addFile").onclick = () => $("#files").click();
+  }
+  activeSlide = (step) => {
+    if (files.length) {
+      slide = (slide + step + files.length) % files.length;
+      preview();
+    }
+  };
+  $("#files").onchange = (e) => {
+    files = [...e.target.files];
+    slide = 0;
+    if (files.length > 1) form.elements.format.value = "Carrusel";
+    else if (files[0]?.type.startsWith("video"))
+      form.elements.format.value = "Reel";
+    preview();
+  };
+  $("#copy").onclick = async (e) => {
+    let c = form.elements.caption;
+    try {
+      await navigator.clipboard.writeText(c.value);
+      e.target.textContent = "Copiado ✓";
+    } catch {
+      c.select();
+      e.target.textContent = "Usa Ctrl/Cmd + C";
+    }
+  };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const item = { ...p, ...Object.fromEntries(new FormData(form)), files };
+    item.title = item.title.trim();
+    item.brand = item.brand.trim();
+    validate(item);
+    await commit((s) => s.put(item));
+    modal.close();
+    notify(
+      "Publicación guardada en " +
+        (space === "demo" ? "la demo" : "tu espacio"),
+    );
+  };
+  if (post.id)
+    $("#delete").onclick = async () => {
+      if (confirm("¿Eliminar esta publicación del navegador?")) {
+        await commit((s) => s.delete(post.id));
+        modal.close();
+      }
+    };
+  preview();
+  modal.showModal();
+}
+function download(name, value) {
+  let a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([value], { type: "application/octet-stream" }),
+  );
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+$("#help").onclick = () => {
+  modal.innerHTML = `<div class="edit"><div class="bar"><h2>Guía y respaldo</h2>${closeBtn}</div><p>La demo y tu espacio personal están separados. Los datos viven en IndexedDB en este navegador y dirección. Un cambio de navegador o borrar los datos del sitio puede dejarte sin acceso. Guarda una copia antes.</p><p>Importa una carpeta por proyecto, con una subcarpeta por publicación. Añade imágenes o vídeos y, opcionalmente, Texto.txt. Usa el calendario para cambiar fechas y el tablero para mover estados. Las fechas y estados son editoriales, sin conexión a las redes.</p><p>El CSV contiene solo la selección visible. El respaldo JSON incluye los archivos de todo el espacio activo. Guárdalo en privado. Para vídeos grandes conserva también los originales.</p><button class="primary" id="backup">Respaldar espacio actual</button><label>Restaurar JSON en este espacio<input type="file" id="restore" accept=".json"></label></div>`;
+  modal.showModal();
+  $("#backup").onclick = async () =>
+    download("orbita-" + space + "-" + today + ".json", await backup(posts));
+  $("#restore").onchange = async (e) => {
+    let obj = JSON.parse(await e.target.files[0].text());
+    if (obj.version !== 1 || !Array.isArray(obj.posts))
+      throw Error("Respaldo incompatible");
+    let restored = obj.posts.map((p) => {
+      let files = p.files.map((uri) => {
+        if (!/^data:[a-z]+\/[a-z0-9]+;base64,/.test(uri))
+          throw Error("Archivo no válido");
+        const [meta, content] = uri.split(",");
+        return new Blob(
+          [Uint8Array.from(atob(content), (c) => c.charCodeAt(0))],
+          { type: meta.slice(5, -7) },
+        );
+      });
+      return validate({
+        ...p,
+        files,
+        id: crypto.randomUUID(),
+        source: typeof p.source === "string" ? p.source : "",
+      });
+    });
+    if (
+      confirm(
+        "¿Reemplazar las " +
+          posts.length +
+          " publicaciones del espacio actual por " +
+          restored.length +
+          " del respaldo?",
+      )
+    ) {
+      reset();
+      await commit((s) => {
+        s.clear();
+        restored.forEach((p) => s.put(p));
+      });
+      modal.close();
+    }
+  };
+};
+$("#export").onclick = () =>
+  download("orbita-" + today + ".csv", csv(filtered));
+$("#import").onclick = () => $("#folder").click();
+$("#folder").onchange = async (e) => {
+  const groups = folderGroups([...e.target.files]);
+  e.target.value = "";
+  if (!groups.length)
+    return notify("No encontramos imágenes o vídeos compatibles.");
+  const fresh = groups.filter((g) => !posts.some((p) => p.source === g.id));
+  if (!fresh.length) return notify("Estas carpetas ya están importadas.");
+  const project = prompt(
+    "Se importarán " +
+      fresh.length +
+      " publicaciones locales en " +
+      (space === "demo" ? "la demo" : "tu espacio") +
+      ". Nombre del proyecto:",
+    fresh[0].brand,
+  )?.trim();
+  if (!project) return;
+  const batch = await Promise.all(
+    fresh.map(async (g) =>
+      validate({
+        id: crypto.randomUUID(),
+        brand: project,
+        title: g.title,
+        format: g.format,
+        network: "Instagram",
+        caption: g.caption
+          ? (await g.caption.text()).split("===")[0].trim()
+          : "",
+        date: g.date,
+        time: "",
+        state: "Borrador",
+        source: g.id,
+        files: g.files,
+      }),
+    ),
+  );
+  reset();
+  brand = project;
+  await commit((s) => batch.forEach((p) => s.put(p)));
+  notify(batch.length + " publicaciones importadas");
+};
+$("#new").onclick = () => edit();
+$("#mode").onclick = async () => {
+  space = space === "demo" ? "personal" : "demo";
+  localStorage.setItem("space", space);
+  $("#side").classList.remove("open");
+  await load();
+};
+$("#theme").onclick = () => {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme", document.body.className);
+};
+if (localStorage.getItem("theme") === "dark")
+  document.body.classList.add("dark");
+$("#search").before(document.createRange().createContextualFragment(icon(8)));
+$("#state").innerHTML = opt("", "Todos los estados") + options(statuses);
+$("#network").innerHTML = opt("", "Todas las redes") + options(networks);
+$("#search").oninput =
+  $("#sort").onchange =
+  $("#network").onchange =
+  $("#state").onchange =
+    draw;
+$("#month").onchange = (e) => {
+  if (e.target.value.length !== 7 && view === 1) view = 0;
+  draw();
+};
+function shift(step) {
+  const d = new Date($("#month").value + "-01T12:00:00");
+  d.setMonth(d.getMonth() + step);
+  const next = (step ? dateKey(d) : today).slice(0, 7);
+  $("#month").add(new Option(monthName(next), next));
+  $("#month").value = next;
+}
+document.addEventListener("click", async (e) => {
+  let el = e.target.closest("button,[data-open]"),
+    a = el?.dataset;
+  if (!e.target.closest("aside,#menu")) $("#side").classList.remove("open");
+  if (!el) return;
+  if (el.id === "menu") return $("#side").classList.toggle("open");
+  if ("close" in a) return modal.close();
+  if (a.star) {
+    let item = posts.find((p) => p.id === a.star);
+    return commit((s) => s.put({ ...item, star: !item.star }));
+  }
+  if (a.open) return edit(posts.find((p) => p.id === a.open));
+  if (a.create) return edit({}, a.create);
+  if (a.slide) return activeSlide(+a.slide);
+  if (a.view) view = +a.view;
+  else if (a.tab) {
+    reset();
+    tab = tabs[a.tab];
+    $("#side").classList.remove("open");
+  } else if (a.brand) {
+    brand = projects[a.brand - 1] || "";
+    $("#side").classList.remove("open");
+  } else if ("format" in a) format = a.format;
+  else if (a.step) shift(+a.step);
+  else if ("empty" in a && !posts.length) return edit();
+  else if (el.id === "reset" || "empty" in a) reset();
+  else return;
+  draw();
+});
+modal.onclose = () => {
+  modal.innerHTML = "";
+  activeSlide = null;
+  for (let [f, u] of urls)
+    if (!posts.some((p) => p.files.includes(f))) {
+      URL.revokeObjectURL(u);
+      urls.delete(f);
+    }
+};
+document.onkeydown = (e) => {
+  if (e.key === "Enter" && e.target.matches("article"))
+    edit(posts.find((p) => p.id === e.target.dataset.open));
+  if (
+    activeSlide &&
+    !e.target.matches("input,textarea,select") &&
+    ["ArrowRight", "ArrowLeft"].includes(e.key)
+  )
+    activeSlide(e.key === "ArrowRight" ? 1 : -1);
+};
+document.ondragstart = (e) => {
+  const card = e.target.closest("[data-open]");
+  if (card) e.dataTransfer.setData("text/plain", card.dataset.open);
+};
+document.ondragover = (e) => {
+  if (e.target.closest("[data-drop],[data-day]")) e.preventDefault();
+};
+document.ondrop = (e) => {
+  let target = e.target.closest("[data-drop],[data-day]");
+  if (!target) return;
+  e.preventDefault();
+  let p = posts.find((x) => x.id === e.dataTransfer.getData("text/plain"));
+  if (!p) return;
+  let next = {
+    ...p,
+    date: target.dataset.day || p.date,
+    state: target.dataset.drop || p.state,
+  };
+  try {
+    validate(next);
+    commit((s) => s.put(next));
+  } catch (error) {
+    notify(error.message);
+  }
+};
+load().catch(report);
