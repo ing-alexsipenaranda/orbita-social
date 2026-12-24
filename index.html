@@ -1458,10 +1458,886 @@ header label {
     text-align: center;
   }
 }
+
+/* Órbita · navegación adaptable */
+#dock,
+#veil,
+#projectBar,
+#closeSide,
+#tune,
+#smallCount,
+[hidden] {
+  display: none !important;
+}
+body {
+  --panel: #fff;
+  --ink: #25223b;
+  --surface: #f1effb;
+  --accent: #6140d8;
+}
+body.dark {
+  --panel: #1b1d2c;
+  --ink: #f6f5ff;
+  --surface: #2c2e46;
+  --accent: #c5baff;
+}
+main {
+  min-width: 0;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+#grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr));
+}
+.dense #grid {
+  grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+  gap: 12px;
+}
+.dense .info {
+  padding: 10px;
+}
+.dense .info h3 {
+  font-size: 13px;
+  height: 35px;
+}
+.dense .social {
+  display: none;
+}
+#density {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--surface);
+  min-height: 34px;
+}
+#stats {
+  margin-right: 114px;
+}
+.compactTools {
+  float: right;
+  margin-top: -51px;
+}
+.board {
+  max-height: calc(100dvh - 315px);
+  min-height: 300px;
+  scroll-snap-type: x proximity;
+  overscroll-behavior: contain;
+}
+.board > div {
+  scroll-snap-align: start;
+  padding-top: 0;
+}
+.board > div > b {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  border-radius: 10px;
+  padding: 13px;
+}
+.frames {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+  width: 100%;
+  overflow-x: auto;
+  gap: 7px;
+  padding: 6px 12px 12px;
+  position: relative;
+  scrollbar-width: thin;
+}
+.frames button {
+  padding: 2px;
+  border: 2px solid transparent;
+  width: 45px;
+  height: 56px;
+  flex: none;
+}
+.frames button[aria-pressed="true"] {
+  border-color: #c3a7ff;
+}
+.frames button img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.stage {
+  grid-template-columns: minmax(0, 1fr);
+}
+.stage > img,
+.stage > video {
+  max-height: 65dvh;
+}
+.stage > img {
+  touch-action: pan-y pinch-zoom;
+}
+.stage .row {
+  gap: 4px;
+}
+.stage .row button,
+.stage .row a {
+  padding: 9px 8px;
+}
+.editFooter {
+  position: sticky;
+  bottom: -34px;
+  padding: 10px 0 16px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+.editHeading {
+  position: sticky;
+  top: -24px;
+  padding: 8px 0;
+  background: var(--panel);
+  z-index: 1;
+}
+.edit {
+  min-width: 0;
+}
+.edit details {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+@media (min-width: 881px) and (max-width: 1170px) {
+  aside {
+    width: 203px;
+    padding: 22px 9px;
+  }
+  main {
+    margin-left: 203px;
+  }
+  aside button {
+    padding: 9px 7px;
+  }
+  #grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #stats {
+    margin-right: 0;
+  }
+  .compactTools {
+    margin-top: 0;
+    margin-bottom: 8px;
+    float: none;
+    display: flex;
+    justify-content: end;
+  }
+  #views {
+    margin: 2px 0;
+  }
+  .orbitArt {
+    opacity: 0.36;
+  }
+  #filters select {
+    max-width: 155px;
+  }
+}
+@media (max-width: 880px) {
+  html {
+    scroll-padding-top: 70px;
+  }
+  body {
+    padding-bottom: calc(85px + env(safe-area-inset-bottom));
+    -webkit-text-size-adjust: 100%;
+  }
+  aside {
+    width: min(300px, 87vw);
+    padding: 20px 14px;
+    z-index: 10;
+    overscroll-behavior: contain;
+  }
+  #side.open ~ #veil {
+    display: block !important;
+    position: fixed;
+    inset: 0;
+    z-index: 9;
+    background: #13142e99;
+    backdrop-filter: blur(3px);
+    width: 100%;
+    border-radius: 0;
+  }
+  body:has(#side.open) {
+    overflow: hidden;
+  }
+  #closeSide {
+    display: grid !important;
+    place-items: center;
+    position: absolute;
+    right: 11px;
+    top: 17px;
+    width: 42px;
+    height: 42px;
+    font-size: 24px;
+  }
+  aside button {
+    min-height: 46px;
+  }
+  #dock {
+    display: flex !important;
+    position: fixed;
+    z-index: 5;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    justify-content: space-evenly;
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    padding: 5px 4px calc(6px + env(safe-area-inset-bottom));
+    box-shadow: 0 -6px 25px #241c5a0a;
+  }
+  #dock button {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 4px;
+    color: var(--gray);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 7px 0;
+  }
+  #dock svg {
+    width: 21px;
+    height: 21px;
+  }
+  #dock button[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--accent);
+    border-radius: 14px;
+  }
+  #views {
+    display: none;
+  }
+  #projectBar {
+    display: flex !important;
+    position: relative;
+    overflow: auto;
+    gap: 7px;
+    padding: 0 0 13px;
+    scrollbar-width: none;
+  }
+  #projectBar button {
+    min-width: max-content;
+    background: var(--panel);
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    font-size: 12px;
+    padding: 7px 11px;
+    font-weight: 600;
+  }
+  #projectBar i {
+    width: 23px;
+    height: 23px;
+  }
+  #projectBar button.active {
+    border-color: #a79cf2;
+  }
+  header {
+    gap: 5px;
+    padding: 9px 10px;
+  }
+  header .space {
+    display: none;
+  }
+  header label {
+    flex: 1;
+    min-width: 0;
+  }
+  header label input[type="search"] {
+    width: 100%;
+    height: 42px;
+    font-size: 16px;
+    padding-left: 32px;
+  }
+  header label svg {
+    margin-left: 8px;
+  }
+  #menu,
+  #theme,
+  #export,
+  #new {
+    flex: none;
+    width: 40px;
+    height: 42px;
+    padding: 0;
+    border-radius: 12px;
+  }
+  #menu {
+    font-size: 20px;
+  }
+  #new span {
+    font-size: 22px;
+  }
+  #new,
+  #export {
+    font-size: 0;
+    gap: 0;
+  }
+  section {
+    padding: 12px 3%;
+  }
+  #agenda:not([hidden]) {
+    margin-bottom: 15px;
+  }
+  #title {
+    font-size: 22px;
+    overflow-wrap: anywhere;
+  }
+  #stats {
+    margin: 12px 0 10px;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  #stats button,
+  .dark #stats button {
+    padding: 8px 0;
+    min-width: 0;
+    flex: 1;
+    justify-content: center;
+  }
+  #stats button i,
+  .dark #stats button i {
+    display: none;
+  }
+  #stats button span {
+    display: grid;
+    gap: 2px;
+    justify-items: center;
+  }
+  #stats button b {
+    padding: 0;
+    background: none;
+    font-size: 14px;
+  }
+  #stats button small {
+    font-size: clamp(9px, 2.55vw, 12px);
+  }
+  #stats button {
+    border-radius: 12px;
+  }
+  .compactTools {
+    display: flex;
+    float: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 0 0 12px;
+  }
+  #tune,
+  #smallCount {
+    display: block !important;
+  }
+  #tune,
+  #density {
+    background: var(--surface);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 10px;
+    min-height: 40px;
+  }
+  #tune[aria-expanded="true"] {
+    background: #6447df;
+    color: white;
+  }
+  #filters:not(.expanded) {
+    display: none;
+  }
+  #filters.expanded {
+    display: block;
+    padding: 10px;
+    border-radius: 14px;
+    background: var(--panel);
+  }
+  #filters .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+  #filters .row select {
+    width: 100%;
+    max-width: 100%;
+    font-size: 14px;
+    height: 44px;
+    padding: 5px;
+  }
+  #filters #count {
+    display: none;
+  }
+  #grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .quickList {
+    display: grid;
+    gap: 8px;
+  }
+  .quickList button {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 55px 1fr auto;
+    text-align: left;
+    gap: 12px;
+    padding: 10px;
+    min-width: 0;
+    width: 100%;
+    border-radius: 14px;
+  }
+  .quickList button > span {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .quickList button > img,
+  .quickList button > video,
+  .quickList button > .placeholder {
+    width: 55px;
+    height: 70px;
+    object-fit: contain;
+    background: #18182a;
+    border-radius: 8px;
+    padding: 0;
+    font-size: 9px;
+    overflow: hidden;
+  }
+  .quickList button:hover {
+    color: var(--ink);
+  }
+  .lanes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 315px), 1fr));
+    gap: 10px;
+  }
+  .lanes > div {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 5px 9px 9px;
+    border-radius: 14px;
+  }
+  .lanes .quickList button {
+    border: none;
+    padding: 6px 1px;
+  }
+  .lanes .tag {
+    display: none;
+  }
+  .lanes .quickList button {
+    grid-template-columns: 55px 1fr;
+  }
+  .lanes select {
+    width: 100%;
+    height: 42px;
+    font-size: 16px;
+  }
+  .picked {
+    margin: 12px 0;
+  }
+  .monthTitle {
+    margin: 8px 0;
+    text-transform: capitalize;
+  }
+  .monthTitle button {
+    min-width: 42px;
+    min-height: 42px;
+  }
+  .pocket {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+    padding: 8px 4px;
+    border-radius: 18px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+  }
+  .pocket > b {
+    text-align: center;
+    font-size: 11px;
+    padding: 7px 0;
+    color: var(--gray);
+  }
+  .pocket button {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    height: 46px;
+    padding: 0;
+    font-size: 14px;
+  }
+  .pocket button span {
+    display: flex;
+    gap: 2px;
+    min-height: 5px;
+  }
+  .pocket em {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+  }
+  .pocket .isToday {
+    box-shadow: inset 0 0 0 1px #987ff4;
+  }
+  .pocket button[aria-pressed="true"] {
+    color: white;
+    background: #6646dd;
+  }
+  .pocket button[aria-pressed="true"] em {
+    background: #fff !important;
+  }
+  #toast {
+    bottom: 85px;
+    width: max-content;
+    max-width: 90vw;
+  }
+  dialog {
+    max-height: 94dvh;
+    overscroll-behavior: contain;
+  }
+  dialog .edit {
+    max-height: none;
+    padding: 16px;
+  }
+  .edit input,
+  .edit textarea,
+  .edit select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .editHeading {
+    top: -1px;
+  }
+  .editFooter {
+    bottom: -1px;
+    padding-bottom: calc(9px + env(safe-area-inset-bottom));
+  }
+  .edit .bar button {
+    min-height: 40px;
+    padding: 9px;
+  }
+  .stage > img,
+  .stage > video {
+    max-height: 41dvh;
+  }
+  .stage .row {
+    gap: 3px;
+    padding: 5px;
+    font-size: 12px;
+  }
+  .stage .row button,
+  .stage .row a {
+    padding: 10px 7px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 640px) {
+  #grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .dense #grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .dense #grid .info {
+    display: none;
+  }
+  .dense #grid .pic .badge {
+    font-size: 0;
+    gap: 0;
+  }
+  .dense #grid .pic button {
+    top: 3px;
+    right: 3px;
+  }
+  #grid .info .row small {
+    display: none;
+  }
+  #grid .info {
+    padding: 9px;
+  }
+  #grid .info h3 {
+    font-size: 13px;
+    line-height: 1.3;
+    height: 34px;
+    margin: 7px 0;
+  }
+  #grid .info .bar {
+    align-items: start;
+    flex-direction: column;
+    min-height: 43px;
+  }
+  #grid .info .bar small {
+    font-size: 11px;
+  }
+  #grid .info .row {
+    font-size: 11px;
+  }
+  .pic button {
+    padding: 7px;
+  }
+  .clone {
+    display: none;
+  }
+  dialog {
+    width: 100%;
+    max-width: 100%;
+    margin: auto auto 0;
+    border-radius: 20px 20px 0 0;
+  }
+  dialog .edit {
+    padding: 12px;
+  }
+  .edit .bar button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .edit .bar {
+    gap: 4px;
+  }
+  .editFooter {
+    justify-content: flex-end;
+  }
+  .quickList button {
+    grid-template-columns: 55px 1fr;
+    gap: 5px 12px;
+  }
+  .quickList button > :first-child {
+    grid-row: 1/3;
+  }
+  .quickList button .tag {
+    justify-self: start;
+  }
+  #agenda .summary {
+    max-width: 72%;
+  }
+}
+@media (min-width: 641px) and (max-width: 880px) {
+  .dense #grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 360px) {
+  #export {
+    display: none;
+  }
+  header label input[type="search"] {
+    font-size: 16px;
+  }
+  #title {
+    font-size: 20px;
+  }
+  .edit .row {
+    flex-wrap: wrap;
+  }
+  .edit .row label {
+    flex-basis: 128px;
+  }
+  #agenda .summary {
+    font-size: 10px;
+  }
+  #stats button small {
+    font-size: 9px;
+  }
+}
+.monthTitle {
+  text-transform: none;
+}
+.monthTitle > b:first-letter {
+  text-transform: uppercase;
+}
+@media (min-width: 721px) and (max-width: 880px) {
+  .orbitArt {
+    left: 40%;
+    width: 120px;
+  }
+  .timeline {
+    width: 50%;
+  }
+}
+@media (max-width: 880px) {
+  dialog .edit {
+    overflow: visible;
+  }
+  .editHeading,
+  .editFooter {
+    z-index: 2;
+  }
+  .editFooter {
+    box-shadow: 0 -6px 10px var(--panel);
+  }
+  .editFooter #delete {
+    color: #cf4860;
+  }
+  .stage > img {
+    user-select: none;
+  }
+  .days button {
+    min-height: 62px;
+  }
+  .dark #tune[aria-expanded="true"] {
+    color: white;
+  }
+}
+#review {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--accent);
+  background: var(--surface);
+  border-radius: 24px;
+  padding: 11px 17px;
+  margin: 12px 0 16px;
+  font-weight: 600;
+  clear: both;
+}
+#review:before {
+  content: "▶";
+  font-size: 11px;
+}
+body:has(#reader[open]) {
+  overflow: hidden;
+}
+#reader {
+  background: var(--panel);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#reader[open] {
+  display: flex;
+  flex-direction: column;
+}
+#reader progress {
+  width: 100%;
+  height: 4px;
+  flex: none;
+  accent-color: var(--accent);
+  border: 0;
+}
+#reader progress::-webkit-progress-value {
+  background: var(--accent);
+}
+#reader progress::-webkit-progress-bar {
+  background: var(--surface);
+}
+.reviewTop,
+.reviewFoot,
+.screen > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 18px;
+  background: var(--panel);
+}
+.reviewFoot {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+#reader button {
+  min-height: 44px;
+  min-width: 44px;
+}
+#reader button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.reviewBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  overflow: auto;
+  min-height: 0;
+}
+.screen {
+  display: grid;
+  place-items: center;
+  background: #10111c;
+  color: white;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 65dvh;
+}
+.screen > div {
+  background: #10111c;
+  justify-content: center;
+  padding: 2px;
+}
+.screen button {
+  color: white;
+  background: #272835;
+  font-size: 22px;
+}
+.screen img,
+.screen video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-height: 0;
+  touch-action: pan-y pinch-zoom;
+}
+.story {
+  padding: 24px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.story p {
+  white-space: pre-wrap;
+  line-height: 1.55;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.story strong {
+  color: var(--accent);
+}
+.story h2 {
+  line-height: 1.15;
+  margin: 12px 0;
+}
+.story button {
+  background: var(--surface);
+  color: var(--accent);
+}
+@media (max-width: 700px) {
+  .reviewBody {
+    display: block;
+  }
+  .screen {
+    height: 46dvh;
+  }
+  .story {
+    padding: 16px;
+  }
+  .reviewTop,
+  .reviewFoot {
+    padding-inline: 12px;
+  }
+  #review {
+    font-size: 13px;
+    min-height: 44px;
+  }
+}
+@media (max-width: 880px) {
+  html {
+    scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .picked {
+    scroll-margin-bottom: 12px;
+  }
+  .picked button {
+    min-height: 44px;
+  }
+}
 </style>
   </head>
   <body>
     <aside id="side">
+      <button id="closeSide" aria-label="Cerrar menú">×</button>
       <div class="logo">
         <svg viewBox="0 0 40 40">
           <rect width="40" height="40" rx="13" fill="#6447df" />
@@ -1485,6 +2361,7 @@ header label {
       ><input hidden type="file" id="folder" webkitdirectory multiple />
       <button id="help">Guía y respaldo</button><button id="mode"></button>
     </aside>
+    <button id="veil" aria-label="Cerrar menú"></button>
     <main>
       <header>
         <button id="menu" aria-label="Menú">☰</button
@@ -1505,6 +2382,7 @@ header label {
         </button>
       </header>
       <section>
+        <div id="projectBar"></div>
         <div id="agenda"></div>
         <div id="focus"></div>
         <div class="bar">
@@ -1515,6 +2393,11 @@ header label {
           <div id="views" class="switch"></div>
         </div>
         <div id="stats"></div>
+        <div class="compactTools">
+          <button id="tune" aria-controls="filters">Filtros</button
+          ><small id="smallCount"></small
+          ><button id="density">Compactar</button>
+        </div>
         <div class="bar" id="filters">
           <div class="row">
             <select id="network" aria-label="Red social"></select
@@ -1529,9 +2412,14 @@ header label {
           </div>
           <small id="count"></small>
         </div>
+        <button id="review" aria-haspopup="dialog" hidden>
+          Revisar selección
+        </button>
         <div id="result"></div>
       </section>
     </main>
+    <nav id="dock" aria-label="Vistas"></nav>
+    <dialog id="reader" aria-label="Revisar publicaciones"></dialog>
     <dialog id="modal"></dialog>
     <div id="toast" role="status" hidden></div>
     <script type="module">const statuses = [
@@ -2147,6 +3035,8 @@ function reset() {
   weekStart = today;
   for (let s of ["#network", "#state", "#month", "#search"]) $(s).value = "";
   $("#sort").selectedIndex = 0;
+  $("#filters").classList.remove("expanded");
+  pickedDay = "";
   view = 0;
 }
 async function commit(action) {
@@ -2207,6 +3097,243 @@ function weekly(items) {
  <div class="days">${days.map((d) => `<button data-focus="${d.date}" aria-pressed="${focusDate === d.date}" class="${d.date === today ? "now" : ""}" title="${d.count} publicaciones"><span>${formatDate(d.date, { weekday: "short" }).replace(".", "")}</span><b>${+d.date.slice(8)}</b><span class="dots">${d.count ? "<em></em>".repeat(Math.min(d.count, 3)) : "+"}</span></button>`).join("")}</div></div>`;
 }
 
+const compact = matchMedia("(max-width: 880px)");
+let pickedDay = "",
+  lane = "",
+  dense = localStorage.getItem("orbita.compact") === "1";
+const viewNames = ["Galería", "Calendario", "Lista", "Tablero"];
+function quickList(items) {
+  return (
+    '<div class="quickList">' +
+    items
+      .map(
+        (p) =>
+          `<button data-open="${p.id}">${thumbnail(p)}<span><small>${esc(p.brand)} · ${p.format}</small><b>${esc(p.title)}</b><small>${when(p)}</small></span>${tag(p)}</button>`,
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function mobileMonth(m) {
+  const [y, n] = m.split("-").map(Number),
+    days = new Date(y, n, 0).getDate(),
+    offset = (new Date(y, n - 1, 1).getDay() + 6) % 7;
+  if (!pickedDay.startsWith(m))
+    pickedDay = today.startsWith(m)
+      ? today
+      : filtered.map((p) => p.date).sort()[0] || m + "-01";
+  const selected = filtered
+    .filter((p) => p.date === pickedDay)
+    .sort((a, b) => (a.time || "99").localeCompare(b.time || "99"));
+  let cells =
+    ["L", "M", "X", "J", "V", "S", "D"]
+      .map((x) => "<b>" + x + "</b>")
+      .join("") + "<span></span>".repeat(offset);
+  for (let i = 1; i <= days; i++) {
+    const d = m + "-" + String(i).padStart(2, "0"),
+      entries = filtered.filter((p) => p.date === d);
+    cells += `<button data-pick="${d}" aria-label="${formatDate(d)}, ${entries.length} publicaciones" aria-pressed="${pickedDay === d}" class="${d === today ? "isToday" : ""}">${i}<span>${entries
+      .slice(0, 4)
+      .map((p) => '<em style="background:' + color(p.brand) + '"></em>')
+      .join("")}</span></button>`;
+  }
+  return `<div class="bar monthTitle"><b>${monthName(m)}</b><div><button data-step="-1" aria-label="Mes anterior">←</button><button data-step="0">Hoy</button><button data-step="1" aria-label="Mes siguiente">→</button></div></div><div class="pocket">${cells}</div><div class="bar picked"><b>${formatDate(pickedDay)} · ${selected.length}</b><button class="primary" data-create="${pickedDay}">＋ Crear</button></div>${selected.length ? quickList(selected) : "<p>Sin publicaciones para este día con los filtros actuales.</p>"}`;
+}
+function mobileBoard() {
+  const choices = statuses.filter((s) => filtered.some((p) => p.state === s));
+  if (!choices.includes(lane)) lane = choices[0];
+  const items = filtered.filter((p) => p.state === lane);
+  return `<div class="bar picked"><select aria-label="Columna del tablero" id="lane">${choices.map((s) => opt(s, s + " · " + filtered.filter((p) => p.state === s).length)).join("")}</select><small>Cambiar estado</small></div><div class="lanes">${items.map((p) => `<div>${quickList([p])}<select aria-label="Estado de ${esc(p.title)}" data-move="${p.id}">${statuses.map((s) => "<option " + (s === p.state ? "selected" : "") + ">" + s + "</option>").join("")}</select></div>`).join("")}</div>`;
+}
+function responsiveControls() {
+  $("#projectBar").innerHTML = ["", ...projects]
+    .map(
+      (b, i) =>
+        `<button class="${brand === b ? "active" : ""}" data-brand="${i}">${b ? logo(b) : icon(5)}${esc(b || "Todos")}</button>`,
+    )
+    .join("");
+  const active = $("#projectBar .active");
+  if (active) $("#projectBar").scrollLeft = Math.max(0, active.offsetLeft - 12);
+  $("#dock").innerHTML = viewNames
+    .map(
+      (label, i) =>
+        `<button aria-pressed="${view === i}" data-view="${i}">${icon([0, 1, 2, 5][i])}${label}</button>`,
+    )
+    .join("");
+  $("#result").classList.toggle("dense", dense);
+  $("#density").hidden = view !== 0;
+  $("#density").textContent = dense ? "Ampliar" : "Compactar";
+  const num =
+    ["#network", "#state", "#month"].filter((s) => $(s).value).length +
+    Number($("#sort").selectedIndex !== 0);
+  $("#tune").textContent =
+    ($("#filters").classList.contains("expanded")
+      ? "Cerrar filtros"
+      : "Filtros") + (num ? " · " + num : "");
+  $("#tune").setAttribute(
+    "aria-expanded",
+    $("#filters").classList.contains("expanded"),
+  );
+  $("#smallCount").textContent = filtered.length + " piezas";
+  if (!compact.matches) return;
+  if (view === 1) $("#result").innerHTML = mobileMonth($("#month").value);
+  if (view === 2 && filtered.length)
+    $("#result").innerHTML = quickList(filtered);
+  if (view === 3 && filtered.length) {
+    $("#result").innerHTML = mobileBoard();
+    $("#lane").value = lane;
+  }
+}
+compact.addEventListener("change", () => {
+  $("#side").classList.remove("open");
+  draw();
+});
+$("#tune").onclick = () => {
+  $("#filters").classList.toggle("expanded");
+  responsiveControls();
+};
+$("#density").onclick = () => {
+  dense = !dense;
+  localStorage.setItem("orbita.compact", dense ? "1" : "0");
+  responsiveControls();
+};
+$("#result").onchange = async (e) => {
+  const el = e.target;
+  if (el.id === "lane") {
+    lane = el.value;
+    responsiveControls();
+    return;
+  }
+  if (!el.dataset.move) return;
+  const p = posts.find((p) => p.id === el.dataset.move);
+  try {
+    const next = validate({ ...p, state: el.value });
+    await commit((s) => s.put(next));
+    notify("Estado actualizado · " + next.state);
+  } catch (error) {
+    el.value = p.state;
+    notify(error.message);
+  }
+};
+
+// Review a snapshot of the current selection without opening an editor.
+const reader = $("#reader");
+$("#review").onclick = () => {
+  const items = filtered.slice();
+  if (!items.length) return;
+  let index = 0,
+    frame = 0;
+  function show() {
+    const p = items[index];
+    reader.innerHTML = `
+   <div class="reviewTop"><strong aria-live="polite">Publicación ${index + 1} de ${items.length}</strong>
+   <button aria-label="Cerrar revisión" data-end>✕</button></div>
+   <progress value="${index + 1}" max="${items.length}" aria-label="Progreso"></progress>
+   <div class="reviewBody"><div class="screen"></div>
+   <div class="story"><strong>${esc(p.brand)} · ${esc(p.format)}</strong><h2>${esc(p.title)}</h2>
+   <small>${esc(when(p))} · ${esc(p.state)}</small>
+   <p>${esc(p.caption || "Sin descripción")}</p>
+   ${p.caption ? "<button data-clip>Copiar texto</button>" : ""}</div></div>
+   <div class="reviewFoot"><button data-post="-1" ${index === 0 ? "disabled" : ""}>← Anterior</button>
+   ${index === items.length - 1 ? '<button class="primary" data-end>Terminar ✓</button>' : '<button class="primary" data-post="1">Siguiente →</button>'}</div>`;
+    frame = 0;
+    showFrame();
+    reader.scrollTop = 0;
+  }
+  function showFrame() {
+    const files = items[index].files,
+      f = files[frame],
+      screen = reader.querySelector(".screen");
+    screen.replaceChildren();
+    if (!f) {
+      screen.textContent = "Sin archivo multimedia";
+      return;
+    }
+    const media = document.createElement(
+      f.type.startsWith("video") ? "video" : "img",
+    );
+    media.src = url(f);
+    media.controls = true;
+    media.playsInline = true;
+    media.alt = items[index].title;
+    screen.append(media);
+    if (files.length > 1) {
+      screen.insertAdjacentHTML(
+        "beforeend",
+        `<div><button data-frame="-1" aria-label="Lámina anterior">‹</button>
+   <span aria-live="polite">${frame + 1} / ${files.length}</span><button data-frame="1" aria-label="Lámina siguiente">›</button></div>`,
+      );
+    }
+  }
+  function move(step) {
+    if (!items[index + step]) return;
+    index += step;
+    show();
+    reader.focus({ preventScroll: true });
+  }
+  function slide(step) {
+    const count = items[index].files.length;
+    if (count < 2) return;
+    frame = (frame + step + count) % count;
+    showFrame();
+  }
+  reader.onclick = async (e) => {
+    e.stopPropagation();
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const a = btn.dataset;
+    if ("end" in a) return reader.close();
+    if (a.post) return move(Number(a.post));
+    if (a.frame) return slide(Number(a.frame));
+    if ("clip" in a) {
+      try {
+        await navigator.clipboard.writeText(items[index].caption);
+        btn.textContent = "Copiado ✓";
+      } catch {
+        const r = document.createRange();
+        r.selectNodeContents(reader.querySelector(".story p"));
+        getSelection().removeAllRanges();
+        getSelection().addRange(r);
+        btn.textContent = "Texto seleccionado";
+      }
+    }
+  };
+  reader.onkeydown = (e) => {
+    e.stopPropagation();
+    if (
+      e.target.matches("video") ||
+      !["ArrowRight", "ArrowLeft"].includes(e.key)
+    )
+      return;
+    e.preventDefault();
+    (e.shiftKey ? slide : move)(e.key === "ArrowRight" ? 1 : -1);
+  };
+  let start;
+  reader.ontouchstart = (e) =>
+    (start =
+      e.touches.length === 1 && e.target.matches(".screen img")
+        ? e.touches[0]
+        : null);
+  reader.ontouchend = (e) => {
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start.clientX,
+      dy = e.changedTouches[0].clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy))
+      (items[index].files.length > 1 ? slide : move)(dx < 0 ? 1 : -1);
+  };
+  reader.onclose = () => {
+    reader.replaceChildren();
+    reader.onclick =
+      reader.onkeydown =
+      reader.ontouchstart =
+      reader.ontouchend =
+        null;
+  };
+  show();
+  reader.showModal();
+};
+
 function draw() {
   const month = $("#month"),
     cal = view === 1,
@@ -2264,7 +3391,7 @@ function draw() {
     network: $("#network").value,
     sort: $("#sort").selectedIndex,
   });
-  const showPlan = view === 0 && !m;
+  const showPlan = view === 0 && !m && !(compact.matches && $("#search").value);
   $("#agenda").hidden = !showPlan;
   if (!showPlan) focusDate = "";
   if (showPlan)
@@ -2284,7 +3411,13 @@ function draw() {
     (p) =>
       (!format || format === p.format) && (!focusDate || focusDate === p.date),
   );
+  $("#review").hidden = !filtered.length;
+  $("#review").textContent = "Revisar selección · " + filtered.length;
   $("#count").textContent = filtered.length + " resultados";
+  if (compact.matches && (cal || (filtered.length && view !== 0))) {
+    responsiveControls();
+    return;
+  }
   $("#result").innerHTML = cal
     ? calendar(m)
     : !filtered.length
@@ -2311,6 +3444,7 @@ function draw() {
               .join("") +
             "</div>"
           : '<div id="grid">' + filtered.map(card).join("") + "</div>";
+  responsiveControls();
 }
 function calendar(m) {
   let [y, n] = m.split("-").map(Number),
@@ -2359,7 +3493,7 @@ function edit(post = {}, date = "") {
     },
     files = p.files,
     slide = 0;
-  modal.innerHTML = `<div class="detail"><div class="stage"></div><form class="edit"><div class="bar"><b>${post.id ? "Editar publicación" : "Nueva publicación"} · ${space === "demo" ? "Demo" : "Personal"}</b>${closeBtn}</div>
+  modal.innerHTML = `<div class="detail"><div class="stage"></div><form class="edit"><div class="bar editHeading"><b>${post.id ? "Editar publicación" : "Nueva publicación"} · ${space === "demo" ? "Demo" : "Personal"}</b>${closeBtn}</div>
  <label>Título<input required maxlength="150" name="title" value="${esc(p.title)}"></label>
  <label>Proyecto<input list="projects" required maxlength="64" name="brand" placeholder="Escribe un nombre nuevo o elige uno" value="${esc(p.brand)}"></label><datalist id="projects">${options(projects)}</datalist>
  <div class="row"><label>Red<select name="network">${options(networks)}</select></label><label>Formato<select name="format">${options(formats)}</select></label></div>
@@ -2367,8 +3501,25 @@ function edit(post = {}, date = "") {
  <label>Estado<select name="state">${options(statuses)}</select></label>
  <label>Imágenes o vídeos · reemplazar selección<input id="files" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime"></label>
  <div class="bar"><b>Texto</b><small id="length"></small><button type="button" id="copy">Copiar texto</button></div><textarea aria-label="Texto" rows="5" name="caption">${esc(p.caption)}</textarea>
- <small>Guardado en este navegador. No envía contenido a redes.</small><div class="bar">${post.id ? '<button type="button" id="delete">Eliminar</button><button type="button" id="duplicate">Duplicar</button>' : ""}<button class="primary" type="submit">Guardar</button></div></form></div>`;
+ <small>Guardado en este navegador. No envía contenido a redes.</small><div class="bar editFooter">${post.id ? '<button type="button" id="delete">Eliminar</button><button type="button" id="duplicate">Duplicar</button>' : ""}<button class="primary" type="submit">Guardar</button></div></form></div>`;
   const form = $("form");
+  const stage = $(".stage");
+  let touch = null;
+  stage.ontouchstart = (e) => {
+    touch =
+      e.target.matches("img") && e.touches.length === 1 ? e.touches[0] : null;
+  };
+  stage.ontouchend = (e) => {
+    if (!touch || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touch.clientX,
+      dy = e.changedTouches[0].clientY - touch.clientY;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5)
+      activeSlide(dx < 0 ? 1 : -1);
+    touch = null;
+  };
+  stage.ontouchcancel = () => (touch = null);
+  modal.scrollTop = 0;
+
   $("[data-close]").type = "button";
   for (let k of ["network", "format", "state"]) form.elements[k].value = p[k];
   function preview() {
@@ -2379,6 +3530,27 @@ function edit(post = {}, date = "") {
           ? '<video controls playsinline src="' + url(f) + '"></video>'
           : '<img alt="Vista previa" src="' + url(f) + '">') +
         `<div class="row"><button data-slide="-1">←</button>${slide + 1} / ${files.length}<button data-slide="1">→</button><a download="orbita-${slide + 1}.${f.type.split("/")[1]}" href="${url(f)}">Descargar</a><button id="remove">Quitar</button></div>`;
+    if (files.length > 1) {
+      const picker = document.createElement("div");
+      picker.className = "frames";
+      picker.innerHTML = files
+        .map(
+          (item, i) =>
+            `<button aria-label="Lámina ${i + 1}" aria-pressed="${i === slide}" type="button">${item.type.startsWith("image") ? '<img alt="" src="' + url(item) + '">' : i + 1}</button>`,
+        )
+        .join("");
+      stage.append(picker);
+      Array.from(picker.children).forEach(
+        (btn, i) =>
+          (btn.onclick = () => {
+            slide = i;
+            preview();
+          }),
+      );
+      picker.scrollLeft =
+        picker.children[slide].offsetLeft - picker.clientWidth / 2 + 22;
+    } else
+      stage.querySelectorAll("[data-slide]").forEach((b) => (b.hidden = true));
     if (f)
       $("#remove").onclick = () => {
         files = files.filter((_, i) => i !== slide);
@@ -2462,7 +3634,7 @@ function download(name, value) {
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
 $("#help").onclick = () => {
-  modal.innerHTML = `<div class="edit"><div class="bar"><h2>Guía y respaldo</h2>${closeBtn}</div><p>Pulsa / para buscar o N para crear. Selecciona un día de la agenda para ver sus piezas y vuelve a pulsarlo para quitar el filtro. El progreso semanal incluye las piezas listas, programadas o publicadas. La demo y tu espacio personal están separados. Los datos viven en IndexedDB en este navegador y dirección. Un cambio de navegador o borrar los datos del sitio puede dejarte sin acceso. Guarda una copia antes.</p><p>Importa una carpeta por proyecto, con una subcarpeta por publicación. Añade imágenes o vídeos y, opcionalmente, Texto.txt. Usa el calendario para cambiar fechas y el tablero para mover estados. Las fechas y estados son editoriales, sin conexión a las redes.</p><p>El CSV contiene solo la selección visible. El respaldo JSON incluye los archivos de todo el espacio activo. Guárdalo en privado. Para vídeos grandes conserva también los originales.</p>${space === "demo" ? '<button id="reseed">Restablecer demo</button>' : ""}<button class="primary" id="backup">Respaldar espacio actual</button><label>Restaurar JSON en este espacio<input type="file" id="restore" accept=".json"></label></div>`;
+  modal.innerHTML = `<div class="edit"><div class="bar"><h2>Guía y respaldo</h2>${closeBtn}</div><p>En una pantalla pequeña usa la barra inferior para cambiar de vista. Toca un día del calendario y desliza las imágenes del carrusel. En el tablero cambia el estado con el selector de cada pieza. Pulsa / para buscar o N para crear. Selecciona un día de la agenda para ver sus piezas y vuelve a pulsarlo para quitar el filtro. El progreso semanal incluye las piezas listas, programadas o publicadas. La demo y tu espacio personal están separados. Los datos viven en IndexedDB en este navegador y dirección. Un cambio de navegador o borrar los datos del sitio puede dejarte sin acceso. Guarda una copia antes.</p><p>Importa una carpeta por proyecto, con una subcarpeta por publicación. Añade imágenes o vídeos y, opcionalmente, Texto.txt. Usa el calendario para cambiar fechas y el tablero para mover estados. Las fechas y estados son editoriales, sin conexión a las redes.</p><p>El CSV contiene solo la selección visible. El respaldo JSON incluye los archivos de todo el espacio activo. Guárdalo en privado. Para vídeos grandes conserva también los originales.</p>${space === "demo" ? '<button id="reseed">Restablecer demo</button>' : ""}<button class="primary" id="backup">Respaldar espacio actual</button><label>Restaurar JSON en este espacio<input type="file" id="restore" accept=".json"></label></div>`;
   if (!modal.open) modal.showModal();
   if ($("#reseed"))
     $("#reseed").onclick = async () => {
@@ -2564,7 +3736,9 @@ $("#folder").onchange = async (e) => {
   await commit((s) => batch.forEach((p) => s.put(p)));
   notify(batch.length + " publicaciones importadas");
 };
-$("#new").onclick = () => edit({}, focusDate);
+const createHere = () =>
+  edit({}, compact.matches && view === 1 ? pickedDay : focusDate);
+$("#new").onclick = createHere;
 $("#import").insertAdjacentHTML("afterbegin", icon(11));
 $("#help").insertAdjacentHTML("afterbegin", icon(12));
 $("#workspace").onclick = () => $("#mode").click();
@@ -2592,11 +3766,15 @@ $("#search").oninput =
   $("#network").onchange =
   $("#state").onchange =
     draw;
+let automaticMonth = false;
 $("#month").onchange = (e) => {
+  automaticMonth = false;
   if (e.target.value.length !== 7 && view === 1) view = 0;
   draw();
 };
 function shift(step) {
+  if (!step) pickedDay = today;
+  automaticMonth = true;
   const d = new Date($("#month").value + "-01T12:00:00");
   d.setMonth(d.getMonth() + step);
   const next = (step ? dateKey(d) : today).slice(0, 7);
@@ -2608,8 +3786,15 @@ document.addEventListener("click", async (e) => {
     a = el?.dataset;
   if (!e.target.closest("aside,#menu")) $("#side").classList.remove("open");
   if (!el) return;
+  if (el.id === "closeSide") return $("#side").classList.remove("open");
   if (el.id === "menu") return $("#side").classList.toggle("open");
   if ("close" in a) return modal.close();
+  if (a.pick) {
+    pickedDay = a.pick;
+    responsiveControls();
+    $(".picked").scrollIntoView({ block: "nearest" });
+    return;
+  }
   if (a.week) {
     let d = new Date(weekStart + "T12:00:00");
     d.setDate(d.getDate() + Number(a.week));
@@ -2631,8 +3816,16 @@ document.addEventListener("click", async (e) => {
   if (a.open) return edit(posts.find((p) => p.id === a.open));
   if (a.create) return edit({}, a.create);
   if (a.slide) return activeSlide(+a.slide);
-  if (a.view) view = +a.view;
-  else if (a.tab) {
+  if (a.view) {
+    if (view === 1 && +a.view !== 1 && automaticMonth) $("#month").value = "";
+    if (view !== 1 && +a.view === 1)
+      automaticMonth = !$("#month").value || $("#month").value === "-";
+    view = +a.view;
+    if (compact.matches) {
+      $("#filters").classList.remove("expanded");
+      window.scrollTo(0, 0);
+    }
+  } else if (a.tab) {
     reset();
     tab = tabs[a.tab];
     $("#side").classList.remove("open");
