@@ -1,3 +1,5 @@
+import { openDesk } from "./desk.js";
+import { auditPosts } from "./planning.js";
 import { icon } from "./icons.js";
 import {
   dateKey,
@@ -383,6 +385,27 @@ $("#review").onclick = () => {
   reader.showModal();
 };
 
+function launchDesk(initial) {
+  openDesk({
+    all: posts,
+    selection: filtered,
+    modal,
+    esc,
+    formatDate,
+    edit,
+    initial,
+    thumbnail,
+    currentBrand: brand,
+    locked: () => false,
+    save: async (rows) => {
+      rows.forEach(validate);
+      await commit((store) => rows.forEach((row) => store.put(row)));
+      notify(rows.length + " fechas guardadas");
+    },
+  });
+}
+$("#planDesk").onclick = () => launchDesk("map");
+$("#auditDesk").onclick = () => launchDesk("check");
 function draw() {
   const month = $("#month"),
     cal = view === 1,
@@ -460,6 +483,11 @@ function draw() {
     (p) =>
       (!format || format === p.format) && (!focusDate || focusDate === p.date),
   );
+  const warnings = auditPosts(posts, dateKey(new Date()));
+  const flagged = filtered.filter((p) => warnings.get(p.id)?.length).length;
+  $("#auditDesk").hidden = !flagged;
+  $("#auditDesk").textContent =
+    flagged + (flagged === 1 ? " con alerta" : " con alertas");
   $("#review").hidden = !filtered.length;
   $("#review").textContent = "Revisar selección · " + filtered.length;
   $("#count").textContent = filtered.length + " resultados";
