@@ -6,7 +6,14 @@
 
 ![Vista de la biblioteca con cuatro proyectos ficticios](docs/preview.png)
 
-## Novedades de la versión 0.2
+## Novedades de la versión 0.3
+
+- En el móvil, cambia de proyecto desde la fila superior y usa la barra inferior para alternar entre galería, calendario, lista y tablero. Elige un día y pulsa **Crear** para rellenar la fecha del borrador.
+- En el tablero móvil puedes seleccionar una columna y cambiar el estado de una pieza sin arrastrarla. **Compactar** permite ver más tarjetas en la galería.
+- Filtra por proyecto, mes o texto y pulsa **Revisar selección** para recorrer los resultados en orden. La revisión permite copiar el texto sin abrir el editor. Usa las flechas para cambiar de publicación y **Mayús + flecha** para recorrer las láminas. En una pantalla táctil desliza sobre la imagen para recorrer el carrusel. Usa **Anterior** o **Siguiente** para cambiar de publicación.
+- Cierra la revisión con **Esc** o **✕** para volver a la misma selección.
+
+## Versión 0.2
 
 - Agenda de siete días con navegación por semanas, filtro diario y progreso según el estado editorial. El recuento usa los filtros actuales y la hora local del navegador.
 - Duplicación de piezas desde la tarjeta o el editor. La copia empieza como borrador sin fecha. Conserva el contenido y permite cambiar la red antes de guardar.

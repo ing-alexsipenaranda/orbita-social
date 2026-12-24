@@ -265,6 +265,124 @@ $("#result").onchange = async (e) => {
   }
 };
 
+// Review a snapshot of the current selection without opening an editor.
+const reader = $("#reader");
+$("#review").onclick = () => {
+  const items = filtered.slice();
+  if (!items.length) return;
+  let index = 0,
+    frame = 0;
+  function show() {
+    const p = items[index];
+    reader.innerHTML = `
+   <div class="reviewTop"><strong aria-live="polite">Publicación ${index + 1} de ${items.length}</strong>
+   <button aria-label="Cerrar revisión" data-end>✕</button></div>
+   <progress value="${index + 1}" max="${items.length}" aria-label="Progreso"></progress>
+   <div class="reviewBody"><div class="screen"></div>
+   <div class="story"><strong>${esc(p.brand)} · ${esc(p.format)}</strong><h2>${esc(p.title)}</h2>
+   <small>${esc(when(p))} · ${esc(p.state)}</small>
+   <p>${esc(p.caption || "Sin descripción")}</p>
+   ${p.caption ? "<button data-clip>Copiar texto</button>" : ""}</div></div>
+   <div class="reviewFoot"><button data-post="-1" ${index === 0 ? "disabled" : ""}>← Anterior</button>
+   ${index === items.length - 1 ? '<button class="primary" data-end>Terminar ✓</button>' : '<button class="primary" data-post="1">Siguiente →</button>'}</div>`;
+    frame = 0;
+    showFrame();
+    reader.scrollTop = 0;
+  }
+  function showFrame() {
+    const files = items[index].files,
+      f = files[frame],
+      screen = reader.querySelector(".screen");
+    screen.replaceChildren();
+    if (!f) {
+      screen.textContent = "Sin archivo multimedia";
+      return;
+    }
+    const media = document.createElement(
+      f.type.startsWith("video") ? "video" : "img",
+    );
+    media.src = url(f);
+    media.controls = true;
+    media.playsInline = true;
+    media.alt = items[index].title;
+    screen.append(media);
+    if (files.length > 1) {
+      screen.insertAdjacentHTML(
+        "beforeend",
+        `<div><button data-frame="-1" aria-label="Lámina anterior">‹</button>
+   <span aria-live="polite">${frame + 1} / ${files.length}</span><button data-frame="1" aria-label="Lámina siguiente">›</button></div>`,
+      );
+    }
+  }
+  function move(step) {
+    if (!items[index + step]) return;
+    index += step;
+    show();
+    reader.focus({ preventScroll: true });
+  }
+  function slide(step) {
+    const count = items[index].files.length;
+    if (count < 2) return;
+    frame = (frame + step + count) % count;
+    showFrame();
+  }
+  reader.onclick = async (e) => {
+    e.stopPropagation();
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const a = btn.dataset;
+    if ("end" in a) return reader.close();
+    if (a.post) return move(Number(a.post));
+    if (a.frame) return slide(Number(a.frame));
+    if ("clip" in a) {
+      try {
+        await navigator.clipboard.writeText(items[index].caption);
+        btn.textContent = "Copiado ✓";
+      } catch {
+        const r = document.createRange();
+        r.selectNodeContents(reader.querySelector(".story p"));
+        getSelection().removeAllRanges();
+        getSelection().addRange(r);
+        btn.textContent = "Texto seleccionado";
+      }
+    }
+  };
+  reader.onkeydown = (e) => {
+    e.stopPropagation();
+    if (
+      e.target.matches("video") ||
+      !["ArrowRight", "ArrowLeft"].includes(e.key)
+    )
+      return;
+    e.preventDefault();
+    (e.shiftKey ? slide : move)(e.key === "ArrowRight" ? 1 : -1);
+  };
+  let start;
+  reader.ontouchstart = (e) =>
+    (start =
+      e.touches.length === 1 && e.target.matches(".screen img")
+        ? e.touches[0]
+        : null);
+  reader.ontouchend = (e) => {
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start.clientX,
+      dy = e.changedTouches[0].clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > 1.5 * Math.abs(dy))
+      (items[index].files.length > 1 ? slide : move)(dx < 0 ? 1 : -1);
+  };
+  reader.onclose = () => {
+    reader.replaceChildren();
+    reader.onclick =
+      reader.onkeydown =
+      reader.ontouchstart =
+      reader.ontouchend =
+        null;
+  };
+  show();
+  reader.showModal();
+};
+
 function draw() {
   const month = $("#month"),
     cal = view === 1,
@@ -342,6 +460,8 @@ function draw() {
     (p) =>
       (!format || format === p.format) && (!focusDate || focusDate === p.date),
   );
+  $("#review").hidden = !filtered.length;
+  $("#review").textContent = "Revisar selección · " + filtered.length;
   $("#count").textContent = filtered.length + " resultados";
   if (compact.matches && (cal || (filtered.length && view !== 0))) {
     responsiveControls();
