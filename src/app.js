@@ -84,6 +84,8 @@ function reset() {
   weekStart = today;
   for (let s of ["#network", "#state", "#month", "#search"]) $(s).value = "";
   $("#sort").selectedIndex = 0;
+  $("#filters").classList.remove("expanded");
+  pickedDay = "";
   view = 0;
 }
 async function commit(action) {
@@ -144,6 +146,125 @@ function weekly(items) {
  <div class="days">${days.map((d) => `<button data-focus="${d.date}" aria-pressed="${focusDate === d.date}" class="${d.date === today ? "now" : ""}" title="${d.count} publicaciones"><span>${formatDate(d.date, { weekday: "short" }).replace(".", "")}</span><b>${+d.date.slice(8)}</b><span class="dots">${d.count ? "<em></em>".repeat(Math.min(d.count, 3)) : "+"}</span></button>`).join("")}</div></div>`;
 }
 
+const compact = matchMedia("(max-width: 880px)");
+let pickedDay = "",
+  lane = "",
+  dense = localStorage.getItem("orbita.compact") === "1";
+const viewNames = ["Galería", "Calendario", "Lista", "Tablero"];
+function quickList(items) {
+  return (
+    '<div class="quickList">' +
+    items
+      .map(
+        (p) =>
+          `<button data-open="${p.id}">${thumbnail(p)}<span><small>${esc(p.brand)} · ${p.format}</small><b>${esc(p.title)}</b><small>${when(p)}</small></span>${tag(p)}</button>`,
+      )
+      .join("") +
+    "</div>"
+  );
+}
+function mobileMonth(m) {
+  const [y, n] = m.split("-").map(Number),
+    days = new Date(y, n, 0).getDate(),
+    offset = (new Date(y, n - 1, 1).getDay() + 6) % 7;
+  if (!pickedDay.startsWith(m))
+    pickedDay = today.startsWith(m)
+      ? today
+      : filtered.map((p) => p.date).sort()[0] || m + "-01";
+  const selected = filtered
+    .filter((p) => p.date === pickedDay)
+    .sort((a, b) => (a.time || "99").localeCompare(b.time || "99"));
+  let cells =
+    ["L", "M", "X", "J", "V", "S", "D"]
+      .map((x) => "<b>" + x + "</b>")
+      .join("") + "<span></span>".repeat(offset);
+  for (let i = 1; i <= days; i++) {
+    const d = m + "-" + String(i).padStart(2, "0"),
+      entries = filtered.filter((p) => p.date === d);
+    cells += `<button data-pick="${d}" aria-label="${formatDate(d)}, ${entries.length} publicaciones" aria-pressed="${pickedDay === d}" class="${d === today ? "isToday" : ""}">${i}<span>${entries
+      .slice(0, 4)
+      .map((p) => '<em style="background:' + color(p.brand) + '"></em>')
+      .join("")}</span></button>`;
+  }
+  return `<div class="bar monthTitle"><b>${monthName(m)}</b><div><button data-step="-1" aria-label="Mes anterior">←</button><button data-step="0">Hoy</button><button data-step="1" aria-label="Mes siguiente">→</button></div></div><div class="pocket">${cells}</div><div class="bar picked"><b>${formatDate(pickedDay)} · ${selected.length}</b><button class="primary" data-create="${pickedDay}">＋ Crear</button></div>${selected.length ? quickList(selected) : "<p>Sin publicaciones para este día con los filtros actuales.</p>"}`;
+}
+function mobileBoard() {
+  const choices = statuses.filter((s) => filtered.some((p) => p.state === s));
+  if (!choices.includes(lane)) lane = choices[0];
+  const items = filtered.filter((p) => p.state === lane);
+  return `<div class="bar picked"><select aria-label="Columna del tablero" id="lane">${choices.map((s) => opt(s, s + " · " + filtered.filter((p) => p.state === s).length)).join("")}</select><small>Cambiar estado</small></div><div class="lanes">${items.map((p) => `<div>${quickList([p])}<select aria-label="Estado de ${esc(p.title)}" data-move="${p.id}">${statuses.map((s) => "<option " + (s === p.state ? "selected" : "") + ">" + s + "</option>").join("")}</select></div>`).join("")}</div>`;
+}
+function responsiveControls() {
+  $("#projectBar").innerHTML = ["", ...projects]
+    .map(
+      (b, i) =>
+        `<button class="${brand === b ? "active" : ""}" data-brand="${i}">${b ? logo(b) : icon(5)}${esc(b || "Todos")}</button>`,
+    )
+    .join("");
+  const active = $("#projectBar .active");
+  if (active) $("#projectBar").scrollLeft = Math.max(0, active.offsetLeft - 12);
+  $("#dock").innerHTML = viewNames
+    .map(
+      (label, i) =>
+        `<button aria-pressed="${view === i}" data-view="${i}">${icon([0, 1, 2, 5][i])}${label}</button>`,
+    )
+    .join("");
+  $("#result").classList.toggle("dense", dense);
+  $("#density").hidden = view !== 0;
+  $("#density").textContent = dense ? "Ampliar" : "Compactar";
+  const num =
+    ["#network", "#state", "#month"].filter((s) => $(s).value).length +
+    Number($("#sort").selectedIndex !== 0);
+  $("#tune").textContent =
+    ($("#filters").classList.contains("expanded")
+      ? "Cerrar filtros"
+      : "Filtros") + (num ? " · " + num : "");
+  $("#tune").setAttribute(
+    "aria-expanded",
+    $("#filters").classList.contains("expanded"),
+  );
+  $("#smallCount").textContent = filtered.length + " piezas";
+  if (!compact.matches) return;
+  if (view === 1) $("#result").innerHTML = mobileMonth($("#month").value);
+  if (view === 2 && filtered.length)
+    $("#result").innerHTML = quickList(filtered);
+  if (view === 3 && filtered.length) {
+    $("#result").innerHTML = mobileBoard();
+    $("#lane").value = lane;
+  }
+}
+compact.addEventListener("change", () => {
+  $("#side").classList.remove("open");
+  draw();
+});
+$("#tune").onclick = () => {
+  $("#filters").classList.toggle("expanded");
+  responsiveControls();
+};
+$("#density").onclick = () => {
+  dense = !dense;
+  localStorage.setItem("orbita.compact", dense ? "1" : "0");
+  responsiveControls();
+};
+$("#result").onchange = async (e) => {
+  const el = e.target;
+  if (el.id === "lane") {
+    lane = el.value;
+    responsiveControls();
+    return;
+  }
+  if (!el.dataset.move) return;
+  const p = posts.find((p) => p.id === el.dataset.move);
+  try {
+    const next = validate({ ...p, state: el.value });
+    await commit((s) => s.put(next));
+    notify("Estado actualizado · " + next.state);
+  } catch (error) {
+    el.value = p.state;
+    notify(error.message);
+  }
+};
+
 function draw() {
   const month = $("#month"),
     cal = view === 1,
@@ -201,7 +322,7 @@ function draw() {
     network: $("#network").value,
     sort: $("#sort").selectedIndex,
   });
-  const showPlan = view === 0 && !m;
+  const showPlan = view === 0 && !m && !(compact.matches && $("#search").value);
   $("#agenda").hidden = !showPlan;
   if (!showPlan) focusDate = "";
   if (showPlan)
@@ -222,6 +343,10 @@ function draw() {
       (!format || format === p.format) && (!focusDate || focusDate === p.date),
   );
   $("#count").textContent = filtered.length + " resultados";
+  if (compact.matches && (cal || (filtered.length && view !== 0))) {
+    responsiveControls();
+    return;
+  }
   $("#result").innerHTML = cal
     ? calendar(m)
     : !filtered.length
@@ -248,6 +373,7 @@ function draw() {
               .join("") +
             "</div>"
           : '<div id="grid">' + filtered.map(card).join("") + "</div>";
+  responsiveControls();
 }
 function calendar(m) {
   let [y, n] = m.split("-").map(Number),
@@ -296,7 +422,7 @@ function edit(post = {}, date = "") {
     },
     files = p.files,
     slide = 0;
-  modal.innerHTML = `<div class="detail"><div class="stage"></div><form class="edit"><div class="bar"><b>${post.id ? "Editar publicación" : "Nueva publicación"} · ${space === "demo" ? "Demo" : "Personal"}</b>${closeBtn}</div>
+  modal.innerHTML = `<div class="detail"><div class="stage"></div><form class="edit"><div class="bar editHeading"><b>${post.id ? "Editar publicación" : "Nueva publicación"} · ${space === "demo" ? "Demo" : "Personal"}</b>${closeBtn}</div>
  <label>Título<input required maxlength="150" name="title" value="${esc(p.title)}"></label>
  <label>Proyecto<input list="projects" required maxlength="64" name="brand" placeholder="Escribe un nombre nuevo o elige uno" value="${esc(p.brand)}"></label><datalist id="projects">${options(projects)}</datalist>
  <div class="row"><label>Red<select name="network">${options(networks)}</select></label><label>Formato<select name="format">${options(formats)}</select></label></div>
@@ -304,8 +430,25 @@ function edit(post = {}, date = "") {
  <label>Estado<select name="state">${options(statuses)}</select></label>
  <label>Imágenes o vídeos · reemplazar selección<input id="files" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime"></label>
  <div class="bar"><b>Texto</b><small id="length"></small><button type="button" id="copy">Copiar texto</button></div><textarea aria-label="Texto" rows="5" name="caption">${esc(p.caption)}</textarea>
- <small>Guardado en este navegador. No envía contenido a redes.</small><div class="bar">${post.id ? '<button type="button" id="delete">Eliminar</button><button type="button" id="duplicate">Duplicar</button>' : ""}<button class="primary" type="submit">Guardar</button></div></form></div>`;
+ <small>Guardado en este navegador. No envía contenido a redes.</small><div class="bar editFooter">${post.id ? '<button type="button" id="delete">Eliminar</button><button type="button" id="duplicate">Duplicar</button>' : ""}<button class="primary" type="submit">Guardar</button></div></form></div>`;
   const form = $("form");
+  const stage = $(".stage");
+  let touch = null;
+  stage.ontouchstart = (e) => {
+    touch =
+      e.target.matches("img") && e.touches.length === 1 ? e.touches[0] : null;
+  };
+  stage.ontouchend = (e) => {
+    if (!touch || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touch.clientX,
+      dy = e.changedTouches[0].clientY - touch.clientY;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5)
+      activeSlide(dx < 0 ? 1 : -1);
+    touch = null;
+  };
+  stage.ontouchcancel = () => (touch = null);
+  modal.scrollTop = 0;
+
   $("[data-close]").type = "button";
   for (let k of ["network", "format", "state"]) form.elements[k].value = p[k];
   function preview() {
@@ -316,6 +459,27 @@ function edit(post = {}, date = "") {
           ? '<video controls playsinline src="' + url(f) + '"></video>'
           : '<img alt="Vista previa" src="' + url(f) + '">') +
         `<div class="row"><button data-slide="-1">←</button>${slide + 1} / ${files.length}<button data-slide="1">→</button><a download="orbita-${slide + 1}.${f.type.split("/")[1]}" href="${url(f)}">Descargar</a><button id="remove">Quitar</button></div>`;
+    if (files.length > 1) {
+      const picker = document.createElement("div");
+      picker.className = "frames";
+      picker.innerHTML = files
+        .map(
+          (item, i) =>
+            `<button aria-label="Lámina ${i + 1}" aria-pressed="${i === slide}" type="button">${item.type.startsWith("image") ? '<img alt="" src="' + url(item) + '">' : i + 1}</button>`,
+        )
+        .join("");
+      stage.append(picker);
+      Array.from(picker.children).forEach(
+        (btn, i) =>
+          (btn.onclick = () => {
+            slide = i;
+            preview();
+          }),
+      );
+      picker.scrollLeft =
+        picker.children[slide].offsetLeft - picker.clientWidth / 2 + 22;
+    } else
+      stage.querySelectorAll("[data-slide]").forEach((b) => (b.hidden = true));
     if (f)
       $("#remove").onclick = () => {
         files = files.filter((_, i) => i !== slide);
@@ -399,7 +563,7 @@ function download(name, value) {
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
 $("#help").onclick = () => {
-  modal.innerHTML = `<div class="edit"><div class="bar"><h2>Guía y respaldo</h2>${closeBtn}</div><p>Pulsa / para buscar o N para crear. Selecciona un día de la agenda para ver sus piezas y vuelve a pulsarlo para quitar el filtro. El progreso semanal incluye las piezas listas, programadas o publicadas. La demo y tu espacio personal están separados. Los datos viven en IndexedDB en este navegador y dirección. Un cambio de navegador o borrar los datos del sitio puede dejarte sin acceso. Guarda una copia antes.</p><p>Importa una carpeta por proyecto, con una subcarpeta por publicación. Añade imágenes o vídeos y, opcionalmente, Texto.txt. Usa el calendario para cambiar fechas y el tablero para mover estados. Las fechas y estados son editoriales, sin conexión a las redes.</p><p>El CSV contiene solo la selección visible. El respaldo JSON incluye los archivos de todo el espacio activo. Guárdalo en privado. Para vídeos grandes conserva también los originales.</p>${space === "demo" ? '<button id="reseed">Restablecer demo</button>' : ""}<button class="primary" id="backup">Respaldar espacio actual</button><label>Restaurar JSON en este espacio<input type="file" id="restore" accept=".json"></label></div>`;
+  modal.innerHTML = `<div class="edit"><div class="bar"><h2>Guía y respaldo</h2>${closeBtn}</div><p>En una pantalla pequeña usa la barra inferior para cambiar de vista. Toca un día del calendario y desliza las imágenes del carrusel. En el tablero cambia el estado con el selector de cada pieza. Pulsa / para buscar o N para crear. Selecciona un día de la agenda para ver sus piezas y vuelve a pulsarlo para quitar el filtro. El progreso semanal incluye las piezas listas, programadas o publicadas. La demo y tu espacio personal están separados. Los datos viven en IndexedDB en este navegador y dirección. Un cambio de navegador o borrar los datos del sitio puede dejarte sin acceso. Guarda una copia antes.</p><p>Importa una carpeta por proyecto, con una subcarpeta por publicación. Añade imágenes o vídeos y, opcionalmente, Texto.txt. Usa el calendario para cambiar fechas y el tablero para mover estados. Las fechas y estados son editoriales, sin conexión a las redes.</p><p>El CSV contiene solo la selección visible. El respaldo JSON incluye los archivos de todo el espacio activo. Guárdalo en privado. Para vídeos grandes conserva también los originales.</p>${space === "demo" ? '<button id="reseed">Restablecer demo</button>' : ""}<button class="primary" id="backup">Respaldar espacio actual</button><label>Restaurar JSON en este espacio<input type="file" id="restore" accept=".json"></label></div>`;
   if (!modal.open) modal.showModal();
   if ($("#reseed"))
     $("#reseed").onclick = async () => {
@@ -501,7 +665,9 @@ $("#folder").onchange = async (e) => {
   await commit((s) => batch.forEach((p) => s.put(p)));
   notify(batch.length + " publicaciones importadas");
 };
-$("#new").onclick = () => edit({}, focusDate);
+const createHere = () =>
+  edit({}, compact.matches && view === 1 ? pickedDay : focusDate);
+$("#new").onclick = createHere;
 $("#import").insertAdjacentHTML("afterbegin", icon(11));
 $("#help").insertAdjacentHTML("afterbegin", icon(12));
 $("#workspace").onclick = () => $("#mode").click();
@@ -529,11 +695,15 @@ $("#search").oninput =
   $("#network").onchange =
   $("#state").onchange =
     draw;
+let automaticMonth = false;
 $("#month").onchange = (e) => {
+  automaticMonth = false;
   if (e.target.value.length !== 7 && view === 1) view = 0;
   draw();
 };
 function shift(step) {
+  if (!step) pickedDay = today;
+  automaticMonth = true;
   const d = new Date($("#month").value + "-01T12:00:00");
   d.setMonth(d.getMonth() + step);
   const next = (step ? dateKey(d) : today).slice(0, 7);
@@ -545,8 +715,15 @@ document.addEventListener("click", async (e) => {
     a = el?.dataset;
   if (!e.target.closest("aside,#menu")) $("#side").classList.remove("open");
   if (!el) return;
+  if (el.id === "closeSide") return $("#side").classList.remove("open");
   if (el.id === "menu") return $("#side").classList.toggle("open");
   if ("close" in a) return modal.close();
+  if (a.pick) {
+    pickedDay = a.pick;
+    responsiveControls();
+    $(".picked").scrollIntoView({ block: "nearest" });
+    return;
+  }
   if (a.week) {
     let d = new Date(weekStart + "T12:00:00");
     d.setDate(d.getDate() + Number(a.week));
@@ -568,8 +745,16 @@ document.addEventListener("click", async (e) => {
   if (a.open) return edit(posts.find((p) => p.id === a.open));
   if (a.create) return edit({}, a.create);
   if (a.slide) return activeSlide(+a.slide);
-  if (a.view) view = +a.view;
-  else if (a.tab) {
+  if (a.view) {
+    if (view === 1 && +a.view !== 1 && automaticMonth) $("#month").value = "";
+    if (view !== 1 && +a.view === 1)
+      automaticMonth = !$("#month").value || $("#month").value === "-";
+    view = +a.view;
+    if (compact.matches) {
+      $("#filters").classList.remove("expanded");
+      window.scrollTo(0, 0);
+    }
+  } else if (a.tab) {
     reset();
     tab = tabs[a.tab];
     $("#side").classList.remove("open");
