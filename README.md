@@ -6,7 +6,23 @@
 
 ![Vista de la biblioteca con cuatro proyectos ficticios](docs/preview.png)
 
-## Novedades de la versión 0.3
+## Plan editorial · versión 0.4
+
+Abre **Plan editorial** encima de la biblioteca. Para probar el flujo, elige un hueco, crea un borrador y comprueba cómo cambia la cuadrícula del proyecto.
+
+![Calendario de catorce días con cuatro proyectos ficticios](docs/plan.png)
+
+- **14 días** muestra todos los proyectos, incluso si filtraste la galería. Pulsa una celda para revisar sus publicaciones o crear una con el proyecto y el día elegidos.
+- **Perfil** simula hasta 18 publicaciones de Instagram por proyecto y fecha. Activa y desactiva los borradores para comparar. Usa los datos locales y omite historias y piezas sin fecha.
+- **Revisar** muestra alertas de la selección por textos repetidos, coincidencias de horario, fechas pasadas o material incompleto. Las coincidencias se comprueban en toda la biblioteca por proyecto y red.
+- **Repartir** propone fechas para un máximo de 50 borradores o piezas por revisar. Elige intervalo, hora y días laborables, revisa las fechas y confirma. Se respetan los días ocupados por ese proyecto en esa red, incluso fuera de la selección. Guardar fechas no publica en redes.
+- **Descargar selección · ICS** crea una copia puntual de las piezas con fecha en hora local. Incluye títulos, proyectos, redes y estados. Omite textos y archivos multimedia. Si importas el archivo en un calendario con sincronización, esos datos pueden salir del dispositivo.
+
+### Referentes de diseño
+
+El calendario de [Mixpost](https://github.com/inovector/mixpost), las franjas de [Shoutrrr](https://github.com/coollabsio/shoutrrr) y el flujo de aprobación de [Postsider](https://github.com/lumizone/postsider) inspiraron el plan editorial. Órbita combina la comparación visual de proyectos y el reparto de fechas en un HTML que funciona sin conexión.
+
+## Versión 0.3
 
 - En el móvil, cambia de proyecto desde la fila superior y usa la barra inferior para alternar entre galería, calendario, lista y tablero. Elige un día y pulsa **Crear** para rellenar la fecha del borrador.
 - En el tablero móvil puedes seleccionar una columna y cambiar el estado de una pieza sin arrastrarla. **Compactar** permite ver más tarjetas en la galería.

@@ -17,3 +17,4 @@ coverage/
 !docs/preview.png
 local/
 private/
+!docs/plan.png
