@@ -93,3 +93,29 @@ test("rejects executable formats", () => {
     validate({ ...item, files: [new Blob(["x"], { type: "text/html" })] }),
   );
 });
+import { weekPlan, copyDraft } from "../src/model.js";
+test("weekly plan rolls into next year and counts ready posts", () => {
+  const days = weekPlan(
+    ["Programada", "Lista", "Publicada", "Por revisar"].map((state) => ({
+      date: "2027-01-01",
+      state,
+    })),
+    "2026-12-30",
+  );
+  assert.equal(days.length, 7);
+  assert.deepEqual(days[2], { date: "2027-01-01", count: 4, ready: 3 });
+  assert.equal(days[6].date, "2027-01-05");
+});
+test("duplicate is independent and cannot inherit scheduling or favorites", () => {
+  const draft = copyDraft({
+    ...item,
+    id: "old",
+    star: true,
+    state: "Programada",
+  });
+  assert.equal(draft.state, "Borrador");
+  assert.equal(draft.date, "");
+  assert.equal(draft.id, undefined);
+  assert.equal(draft.star, undefined);
+  assert.notEqual(draft.files, item.files);
+});

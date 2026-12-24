@@ -4,6 +4,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#39279b" />
+    <meta
+      name="description"
+      content="Organiza el contenido de tus redes con una agenda semanal, calendario y tablero. Trabaja en tu navegador sin registro."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%236447df'/%3E%3Ccircle cx='20' cy='20' r='11' fill='none' stroke='white' stroke-width='3'/%3E%3Ccircle cx='29' cy='10' r='5' fill='%23ccff89'/%3E%3C/svg%3E"
+    />
     <title>Órbita · Calendario social</title>
     <link rel="stylesheet" href="src/style.css" />
   </head>
@@ -28,7 +37,7 @@
       <small>PROYECTOS</small>
       <div id="brands"></div>
       <div class="space"></div>
-      <button id="import">↑ Importar carpeta</button
+      <button id="import">Importar carpeta</button
       ><input hidden type="file" id="folder" webkitdirectory multiple />
       <button id="help">Guía y respaldo</button><button id="mode"></button>
     </aside>
@@ -43,6 +52,7 @@
             aria-label="Buscar"
         /></label>
         <div class="space"></div>
+        <button id="workspace"></button>
         <button id="theme" aria-label="Cambiar tema" title="Cambiar tema">
           ◐</button
         ><button id="export" title="Exportar resultados a CSV">CSV</button
@@ -51,6 +61,8 @@
         </button>
       </header>
       <section>
+        <div id="agenda"></div>
+        <div id="focus"></div>
         <div class="bar">
           <div>
             <h1 id="title"></h1>

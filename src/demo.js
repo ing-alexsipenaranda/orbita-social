@@ -97,6 +97,108 @@ const examples = [
     "102480",
   ],
 ];
+function illustrate(ctx, i, page, accent, ink) {
+  const circle = (x, y, r, fill) => {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+  };
+  const gradient = (x, y, r, colors) => {
+    const g = ctx.createRadialGradient(x - r * 0.34, y - r * 0.46, 0, x, y, r);
+    colors.forEach((c, j) => g.addColorStop(j / (colors.length - 1), c));
+    return g;
+  };
+  ctx.save();
+  ctx.translate(360, 607);
+  ctx.rotate(page * 0.33);
+  if (i % 4 === 0) {
+    for (let k = 0; k < 14; k++) {
+      ctx.rotate(Math.PI / 7);
+      const g = ctx.createLinearGradient(0, 10, 0, 265);
+      g.addColorStop(0, ink);
+      g.addColorStop(0.48, accent);
+      g.addColorStop(1, i === 0 ? "#ff985d" : accent);
+      ctx.beginPath();
+      ctx.ellipse(0, 150, 53, 119, 0, 0, Math.PI * 2);
+      ctx.fillStyle = g;
+      ctx.fill();
+    }
+    circle(0, 0, 92, gradient(0, 0, 92, ["#fff3a3", "#ffc446", "#e96220"]));
+  } else if (i % 4 === 1) {
+    for (let j = 0; j < 46; j++) {
+      ctx.save();
+      ctx.rotate(j * 0.069);
+      const x = 170 * Math.cos(j * 0.19),
+        r = 105 - j * 0.6;
+      circle(
+        x,
+        145,
+        r,
+        gradient(x, 145, r, [
+          "#fff7fb",
+          i === 1 ? "#9d79fe" : accent,
+          ink,
+          "#160c3b",
+        ]),
+      );
+      ctx.restore();
+    }
+  } else if (i % 4 === 2) {
+    circle(55, -75, 160, "#ff8252");
+    for (let j = 0; j < 6; j++) {
+      ctx.beginPath();
+      ctx.moveTo(-440, 460);
+      for (let x = -440; x <= 440; x += 4)
+        ctx.lineTo(
+          x,
+          -104 +
+            j * 71 +
+            68 * Math.sin(x * 0.008 + j * 2) +
+            20 * Math.sin(x * 0.019 + j) +
+            6 * Math.cos(x * 0.07 + j),
+        );
+      ctx.lineTo(440, 460);
+      ctx.closePath();
+      ctx.fillStyle = [
+        "#75996b",
+        "#416f54",
+        "#215749",
+        "#103d38",
+        "#102c2c",
+        "#0a2122",
+      ][j];
+      ctx.fill();
+    }
+  } else {
+    circle(0, 0, 262, "#211532");
+    for (let j = 110; j < 260; j += 5) {
+      ctx.beginPath();
+      ctx.arc(0, 0, j, 0, Math.PI * 2);
+      ctx.strokeStyle = "#ffffff25";
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    }
+    for (let j = 0; j < 2; j++) {
+      ctx.rotate(Math.PI);
+      for (let k = 0; k < 68; k++) {
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, 261, k * 0.013 - 0.5, k * 0.013 - 0.484);
+        ctx.fillStyle =
+          "rgba(215,187,255," + 0.52 * Math.sin((k / 68) * Math.PI) ** 3 + ")";
+        ctx.fill();
+      }
+    }
+    circle(0, 0, 105, accent);
+    circle(0, 0, 16, "#fff4cc");
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 22px sans-serif";
+    ctx.fillText("BRISA", -34, -39);
+  }
+  ctx.restore();
+}
+
 export async function demoPosts() {
   return Promise.all(
     examples.map(async ([brand, title, subtitle, bg, accent, ink], i) => {
@@ -121,36 +223,7 @@ export async function demoPosts() {
           lines[lines.length - 1] += word + " ";
         }
         lines.forEach((t, j) => ctx.fillText(t, 44, 218 + j * 72));
-        ctx.translate(360, 608);
-        ctx.rotate(page * 0.42);
-        ctx.fillStyle = ctx.strokeStyle = "#" + accent;
-        for (let k = 0; k < 24; k++) {
-          ctx.beginPath();
-          switch (i % 4) {
-            case 0:
-              ctx.rotate(Math.PI / 12);
-              ctx.ellipse(0, 141, 29, 129, 0, 0, Math.PI * 2);
-              ctx.fill();
-              break;
-            case 1:
-              ctx.rotate(0.11);
-              ctx.lineWidth = 5;
-              ctx.strokeRect(-185, -185, 370, 370);
-              break;
-            case 2:
-              ctx.lineWidth = 10;
-              ctx.moveTo(-375, 190 - 12 * k);
-              ctx.lineTo(-100, -24 - 12 * k);
-              ctx.lineTo(80, 130 - 12 * k);
-              ctx.lineTo(370, -98 - 12 * k);
-              ctx.stroke();
-              break;
-            case 3:
-              ctx.lineWidth = 7;
-              ctx.arc(Math.sin(k / 4) * 65, 0, 12 + k * 10, 0, Math.PI * 2);
-              ctx.stroke();
-          }
-        }
+        illustrate(ctx, i, page, "#" + accent, "#" + ink);
         files.push(
           await new Promise((resolve) => c.toBlob(resolve, "image/png")),
         );

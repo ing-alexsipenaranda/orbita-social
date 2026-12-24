@@ -6,6 +6,13 @@
 
 ![Vista de la biblioteca con cuatro proyectos ficticios](docs/preview.png)
 
+## Novedades de la versión 0.2
+
+- Agenda de siete días con navegación por semanas, filtro diario y progreso según el estado editorial. El recuento usa los filtros actuales y la hora local del navegador.
+- Duplicación de piezas desde la tarjeta o el editor. La copia empieza como borrador sin fecha. Conserva el contenido y permite cambiar la red antes de guardar.
+- Atajos de teclado con **/** para buscar y **N** para crear. El editor incluye un contador de caracteres.
+- Portadas originales y modo oscuro. Si ya visitaste una versión anterior, usa **Guía y respaldo → Restablecer demo** para cargar los nuevos ejemplos. Reemplaza los cambios de la demo tras pedir confirmación y conserva tu espacio personal.
+
 ## Primer uso
 
 Con Node.js 20 o posterior, ejecuta desde la raíz del proyecto

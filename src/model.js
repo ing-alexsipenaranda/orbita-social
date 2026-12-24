@@ -179,3 +179,34 @@ export function folderGroups(files) {
       };
     });
 }
+
+export function weekPlan(items, start) {
+  const day = new Date(start + "T12:00:00");
+  return Array.from({ length: 7 }, () => {
+    const date = dateKey(day);
+    const daily = items.filter((item) => item.date === date);
+    day.setDate(day.getDate() + 1);
+    return {
+      date,
+      count: daily.length,
+      ready: daily.filter((p) =>
+        ["Lista", "Programada", "Publicada"].includes(p.state),
+      ).length,
+    };
+  });
+}
+
+export function copyDraft(item) {
+  const { brand, caption, files, network, format, title } = item;
+  return {
+    brand,
+    caption,
+    files: [...files],
+    network,
+    format,
+    title: ("Copia · " + title).slice(0, 150),
+    date: "",
+    time: "",
+    state: "Borrador",
+  };
+}

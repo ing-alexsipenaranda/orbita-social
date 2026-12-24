@@ -1,6 +1,8 @@
 import { icon } from "./icons.js";
 import {
   dateKey,
+  weekPlan,
+  copyDraft,
   selectPosts,
   validate,
   formats,
@@ -78,6 +80,8 @@ function release() {
 }
 function reset() {
   brand = tab = format = "";
+  focusDate = "";
+  weekStart = today;
   for (let s of ["#network", "#state", "#month", "#search"]) $(s).value = "";
   $("#sort").selectedIndex = 0;
   view = 0;
@@ -120,8 +124,26 @@ function thumbnail(p) {
       : '<img loading="lazy" alt="' + esc(p.title) + '" src="' + url(f) + '">';
 }
 function card(p) {
-  return `<article tabindex="0" draggable="true" data-open="${p.id}" class="card"><div class="pic">${thumbnail(p)}<span class="badge">${icon([6, 5, 4, 7][formats.indexOf(p.format)])}${p.format} ${p.files.length > 1 ? "· " + p.files.length : ""}</span><button data-star="${p.id}" aria-label="Favorito" aria-pressed="${!!p.star}">${icon(3, p.star)}</button></div><div class="info"><div class="row">${logo(p.brand)}${esc(p.brand)}<small>${p.network}</small></div><h3>${esc(p.title)}</h3><div class="bar"><small>${when(p)}</small>${tag(p)}</div></div></article>`;
+  return `<article tabindex="0" draggable="true" data-open="${p.id}" class="card"><div class="pic">${thumbnail(p)}<span class="badge">${icon([6, 5, 4, 7][formats.indexOf(p.format)])}${p.format} ${p.files.length > 1 ? "· " + p.files.length : ""}</span><button data-star="${p.id}" aria-label="Favorito" aria-pressed="${!!p.star}">${icon(3, p.star)}</button></div><div class="info"><div class="row">${logo(p.brand)}${esc(p.brand)}<small class="social" data-network="${p.network}">${p.network}</small></div><h3>${esc(p.title)}</h3><button class="clone" title="Duplicar como borrador" data-copy="${p.id}">${icon(5)}</button><div class="bar"><small>${when(p)}</small>${tag(p)}</div></div></article>`;
 }
+let focusDate = "",
+  weekStart = today;
+function weekly(items) {
+  const days = weekPlan(items, weekStart);
+  const total = days.reduce((sum, d) => sum + d.count, 0),
+    done = days.reduce((sum, d) => sum + d.ready, 0);
+  const range = days.map((d) =>
+    formatDate(d.date, { day: "numeric", month: "short" }),
+  );
+  return `<div class="orbitArt" aria-hidden="true"><b></b><span>✦</span></div>
+ <div class="summary"><div class="eyebrow">AGENDA · ${range[0]} — ${range[6]}</div>
+ <strong>${total ? total + (total === 1 ? " publicación" : " publicaciones") : "Semana libre"}</strong>
+ <div class="meter"><div style="width:${total ? (done / total) * 100 : 0}%"></div></div>
+ <div>${total ? done + " de " + total + " listas, programadas o publicadas" : "Selecciona un día para crear contenido"}</div></div>
+ <div class="timeline"><div class="bar"><button data-week="0">${weekStart === today ? "Próximos 7 días" : "Volver a hoy"}</button><div><button data-week="-7" aria-label="Semana anterior">←</button><button data-week="7" aria-label="Semana siguiente">→</button></div></div>
+ <div class="days">${days.map((d) => `<button data-focus="${d.date}" aria-pressed="${focusDate === d.date}" class="${d.date === today ? "now" : ""}" title="${d.count} publicaciones"><span>${formatDate(d.date, { weekday: "short" }).replace(".", "")}</span><b>${+d.date.slice(8)}</b><span class="dots">${d.count ? "<em></em>".repeat(Math.min(d.count, 3)) : "+"}</span></button>`).join("")}</div></div>`;
+}
+
 function draw() {
   const month = $("#month"),
     cal = view === 1,
@@ -152,6 +174,8 @@ function draw() {
         `<button data-brand="${i}" class="${brand === b ? "active" : ""}">${b ? logo(b) : icon(5)}${esc(b || "Todos los proyectos")}<span>${posts.filter((p) => !b || p.brand === b).length}</span></button>`,
     )
     .join("");
+  $("#workspace").textContent =
+    space === "demo" ? "Demo · Ir a mi espacio ↗" : "Mi espacio · Ver demo";
   $("#mode").innerHTML =
     icon(5) + (space === "demo" ? "Ir a mi espacio" : "Ver demostración");
   $("#title").textContent = brand || tab || "Biblioteca de contenido";
@@ -177,13 +201,26 @@ function draw() {
     network: $("#network").value,
     sort: $("#sort").selectedIndex,
   });
+  const showPlan = view === 0 && !m;
+  $("#agenda").hidden = !showPlan;
+  if (!showPlan) focusDate = "";
+  if (showPlan)
+    $("#agenda").innerHTML = weekly(
+      list.filter((x) => !format || x.format === format),
+    );
+  $("#focus").innerHTML = focusDate
+    ? `<button data-focus="${focusDate}">${formatDate(focusDate)} ×</button><button data-create="${focusDate}">＋ Crear para este día</button>`
+    : "";
   $("#stats").innerHTML = ["", ...formats]
     .map(
       (t, i) =>
         `<button data-format="${t}" class="${format === t ? "chosen" : ""}"><i style="--b:${palette[i]}">${icon([0, 6, 5, 4, 7][i])}</i><span><small>${["Todas", "Posts", "Carruseles", "Reels", "Historias"][i]}</small><b>${list.filter((p) => !t || p.format === t).length}</b></span></button>`,
     )
     .join("");
-  filtered = list.filter((p) => !format || format === p.format);
+  filtered = list.filter(
+    (p) =>
+      (!format || format === p.format) && (!focusDate || focusDate === p.date),
+  );
   $("#count").textContent = filtered.length + " resultados";
   $("#result").innerHTML = cal
     ? calendar(m)
@@ -266,8 +303,8 @@ function edit(post = {}, date = "") {
  <div class="row"><label>Fecha<input type="date" name="date" value="${p.date}"></label><label>Hora local<input type="time" name="time" value="${p.time}"></label></div>
  <label>Estado<select name="state">${options(statuses)}</select></label>
  <label>Imágenes o vídeos · reemplazar selección<input id="files" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime"></label>
- <div class="bar"><b>Texto</b><button type="button" id="copy">Copiar texto</button></div><textarea aria-label="Texto" rows="5" name="caption">${esc(p.caption)}</textarea>
- <small>Guardado en este navegador. No envía contenido a redes.</small><div class="bar">${post.id ? '<button type="button" id="delete">Eliminar</button>' : ""}<button class="primary" type="submit">Guardar</button></div></form></div>`;
+ <div class="bar"><b>Texto</b><small id="length"></small><button type="button" id="copy">Copiar texto</button></div><textarea aria-label="Texto" rows="5" name="caption">${esc(p.caption)}</textarea>
+ <small>Guardado en este navegador. No envía contenido a redes.</small><div class="bar">${post.id ? '<button type="button" id="delete">Eliminar</button><button type="button" id="duplicate">Duplicar</button>' : ""}<button class="primary" type="submit">Guardar</button></div></form></div>`;
   const form = $("form");
   $("[data-close]").type = "button";
   for (let k of ["network", "format", "state"]) form.elements[k].value = p[k];
@@ -318,12 +355,30 @@ function edit(post = {}, date = "") {
     item.brand = item.brand.trim();
     validate(item);
     await commit((s) => s.put(item));
+    if (!filtered.some((x) => x.id === item.id)) {
+      reset();
+      draw();
+    }
     modal.close();
     notify(
       "Publicación guardada en " +
         (space === "demo" ? "la demo" : "tu espacio"),
     );
   };
+  const countText = () =>
+    ($("#length").textContent =
+      Array.from(form.elements.caption.value).length + " caracteres");
+  form.elements.caption.oninput = countText;
+  countText();
+  if (post.id)
+    $("#duplicate").onclick = () => {
+      const draft = copyDraft({
+        ...p,
+        ...Object.fromEntries(new FormData(form)),
+        files,
+      });
+      edit(draft);
+    };
   if (post.id)
     $("#delete").onclick = async () => {
       if (confirm("¿Eliminar esta publicación del navegador?")) {
@@ -332,7 +387,7 @@ function edit(post = {}, date = "") {
       }
     };
   preview();
-  modal.showModal();
+  if (!modal.open) modal.showModal();
 }
 function download(name, value) {
   let a = document.createElement("a");
@@ -344,8 +399,24 @@ function download(name, value) {
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);
 }
 $("#help").onclick = () => {
-  modal.innerHTML = `<div class="edit"><div class="bar"><h2>Guía y respaldo</h2>${closeBtn}</div><p>La demo y tu espacio personal están separados. Los datos viven en IndexedDB en este navegador y dirección. Un cambio de navegador o borrar los datos del sitio puede dejarte sin acceso. Guarda una copia antes.</p><p>Importa una carpeta por proyecto, con una subcarpeta por publicación. Añade imágenes o vídeos y, opcionalmente, Texto.txt. Usa el calendario para cambiar fechas y el tablero para mover estados. Las fechas y estados son editoriales, sin conexión a las redes.</p><p>El CSV contiene solo la selección visible. El respaldo JSON incluye los archivos de todo el espacio activo. Guárdalo en privado. Para vídeos grandes conserva también los originales.</p><button class="primary" id="backup">Respaldar espacio actual</button><label>Restaurar JSON en este espacio<input type="file" id="restore" accept=".json"></label></div>`;
-  modal.showModal();
+  modal.innerHTML = `<div class="edit"><div class="bar"><h2>Guía y respaldo</h2>${closeBtn}</div><p>Pulsa / para buscar o N para crear. Selecciona un día de la agenda para ver sus piezas y vuelve a pulsarlo para quitar el filtro. El progreso semanal incluye las piezas listas, programadas o publicadas. La demo y tu espacio personal están separados. Los datos viven en IndexedDB en este navegador y dirección. Un cambio de navegador o borrar los datos del sitio puede dejarte sin acceso. Guarda una copia antes.</p><p>Importa una carpeta por proyecto, con una subcarpeta por publicación. Añade imágenes o vídeos y, opcionalmente, Texto.txt. Usa el calendario para cambiar fechas y el tablero para mover estados. Las fechas y estados son editoriales, sin conexión a las redes.</p><p>El CSV contiene solo la selección visible. El respaldo JSON incluye los archivos de todo el espacio activo. Guárdalo en privado. Para vídeos grandes conserva también los originales.</p>${space === "demo" ? '<button id="reseed">Restablecer demo</button>' : ""}<button class="primary" id="backup">Respaldar espacio actual</button><label>Restaurar JSON en este espacio<input type="file" id="restore" accept=".json"></label></div>`;
+  if (!modal.open) modal.showModal();
+  if ($("#reseed"))
+    $("#reseed").onclick = async () => {
+      if (
+        !confirm(
+          "¿Reemplazar la demostración con los ejemplos nuevos? Se perderán los cambios de la demo. Tu espacio personal se conserva.",
+        )
+      )
+        return;
+      const samples = await demoPosts();
+      reset();
+      await commit((s) => {
+        s.clear();
+        samples.forEach((p) => s.put(p));
+      });
+      modal.close();
+    };
   $("#backup").onclick = async () =>
     download("orbita-" + space + "-" + today + ".json", await backup(posts));
   $("#restore").onchange = async (e) => {
@@ -430,7 +501,11 @@ $("#folder").onchange = async (e) => {
   await commit((s) => batch.forEach((p) => s.put(p)));
   notify(batch.length + " publicaciones importadas");
 };
-$("#new").onclick = () => edit();
+$("#new").onclick = () => edit({}, focusDate);
+$("#import").insertAdjacentHTML("afterbegin", icon(11));
+$("#help").insertAdjacentHTML("afterbegin", icon(12));
+$("#workspace").onclick = () => $("#mode").click();
+$("#export").insertAdjacentHTML("afterbegin", icon(9));
 $("#mode").onclick = async () => {
   space = space === "demo" ? "personal" : "demo";
   localStorage.setItem("space", space);
@@ -443,6 +518,9 @@ $("#theme").onclick = () => {
 };
 if (localStorage.getItem("theme") === "dark")
   document.body.classList.add("dark");
+$("#search").placeholder = "Buscar contenido…";
+$("#search").title = "Pulsa / para buscar";
+$("#new").title = "Nueva publicación (N)";
 $("#search").before(document.createRange().createContextualFragment(icon(8)));
 $("#state").innerHTML = opt("", "Todos los estados") + options(statuses);
 $("#network").innerHTML = opt("", "Todas las redes") + options(networks);
@@ -469,6 +547,20 @@ document.addEventListener("click", async (e) => {
   if (!el) return;
   if (el.id === "menu") return $("#side").classList.toggle("open");
   if ("close" in a) return modal.close();
+  if (a.week) {
+    let d = new Date(weekStart + "T12:00:00");
+    d.setDate(d.getDate() + Number(a.week));
+    weekStart = +a.week ? dateKey(d) : today;
+    focusDate = "";
+    return draw();
+  }
+  if (a.focus) {
+    focusDate = focusDate === a.focus ? "" : a.focus;
+    return draw();
+  }
+  if (a.copy) {
+    return edit(copyDraft(posts.find((p) => p.id === a.copy)));
+  }
   if (a.star) {
     let item = posts.find((p) => p.id === a.star);
     return commit((s) => s.put({ ...item, star: !item.star }));
@@ -501,6 +593,25 @@ modal.onclose = () => {
     }
 };
 document.onkeydown = (e) => {
+  if (
+    !modal.open &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey &&
+    !e.target.matches("input,textarea,select")
+  ) {
+    if (e.key === "/") {
+      e.preventDefault();
+      $("#search").focus();
+      return;
+    }
+    if (e.key === "n") {
+      e.preventDefault();
+      $("#new").click();
+      return;
+    }
+    if (e.key === "Escape") $("#side").classList.remove("open");
+  }
   if (e.key === "Enter" && e.target.matches("article"))
     edit(posts.find((p) => p.id === e.target.dataset.open));
   if (
