@@ -61,10 +61,25 @@ La fecha al principio del nombre es opcional. El importador ordena los archivos 
 | `npm test` | Pruebas del modelo con el ejecutor de Node |
 | `npm run build` | Versión autónoma en un único HTML |
 
-El código está dividido entre el [modelo](src/model.js), la [persistencia](src/storage.js), la [interfaz](src/app.js) y la [demo](src/demo.js). El [flujo de integración continua](.github/workflows/ci.yml) prueba el proyecto y genera un artefacto descargable en cada push y pull request.
+El código está dividido entre el [modelo](src/model.js), la [persistencia](src/storage.js), la [interfaz](src/app.js) y la [demo](src/demo.js). El [flujo de integración continua](.github/workflows/ci.yml) prueba el proyecto y genera un artefacto descargable en cada pull request o ejecución manual cuando GitHub Actions está disponible.
 
 Consulta [cómo contribuir](CONTRIBUTING.md) y la [guía de seguridad](SECURITY.md). Distribuido bajo [licencia MIT](LICENSE).
 
 ## GitHub Pages
 
-Cada push a `main` que supera las pruebas publica únicamente el contenido de `dist/`. Para desplegar una copia, selecciona GitHub Actions como origen en Settings → Pages y actualiza los enlaces de este documento. Los datos del navegador no forman parte del despliegue.
+La demo sirve la raíz de la rama `gh-pages`. En Settings → Pages selecciona **Deploy from a branch**, rama `gh-pages`, carpeta `/ (root)`. El código fuente permanece en `main`.
+
+Para actualizar la demo desde un clon con la rama remota ya creada, ejecuta en la raíz del proyecto con un directorio de trabajo limpio
+
+```sh
+npm test && npm run build
+git fetch origin gh-pages
+git worktree add --detach ../orbita-pages origin/gh-pages
+cp dist/index.html ../orbita-pages/index.html
+git -C ../orbita-pages add index.html
+git -C ../orbita-pages commit -m "Update public demo"
+git -C ../orbita-pages push origin HEAD:gh-pages
+git worktree remove ../orbita-pages
+```
+
+La rama pública contiene únicamente el HTML autónomo y un archivo `.nojekyll`. Los cambios en `main` no se publican automáticamente.
