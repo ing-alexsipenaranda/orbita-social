@@ -1,5 +1,7 @@
 # Órbita Social
 
+[**Abrir la demo en GitHub Pages**](https://ing-alexsipenaranda.github.io/orbita-social/) · [Pruebas y despliegues](https://github.com/ing-alexsipenaranda/orbita-social/actions)
+
 **Organiza las publicaciones de varios proyectos en un calendario local.** Revisa carruseles y vídeos, prepara textos y mueve cada pieza desde el borrador hasta la publicación. La interfaz está en español y funciona sin registro ni servicios externos.
 
 ![Vista de la biblioteca con cuatro proyectos ficticios](docs/preview.png)
@@ -62,3 +64,7 @@ La fecha al principio del nombre es opcional. El importador ordena los archivos 
 El código está dividido entre el [modelo](src/model.js), la [persistencia](src/storage.js), la [interfaz](src/app.js) y la [demo](src/demo.js). El [flujo de integración continua](.github/workflows/ci.yml) prueba el proyecto y genera un artefacto descargable en cada push y pull request.
 
 Consulta [cómo contribuir](CONTRIBUTING.md) y la [guía de seguridad](SECURITY.md). Distribuido bajo [licencia MIT](LICENSE).
+
+## GitHub Pages
+
+Cada push a `main` que supera las pruebas publica únicamente el contenido de `dist/`. Para desplegar una copia, selecciona GitHub Actions como origen en Settings → Pages y actualiza los enlaces de este documento. Los datos del navegador no forman parte del despliegue.
